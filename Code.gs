@@ -1105,6 +1105,7 @@ function monthlyRoll() {
     archiveLiveData_(arch, keepFrom);
     freezeLiveMonths_(keepFrom);
     ROLL_TABS.forEach(function (n) { var sh = ss.getSheetByName(n); if (sh) rollTab_(sh, arch, keepFrom, keepTo); });
+    try { archiveIdleInactive_(ss, arch); } catch (ax) { console.log('idle archive failed: ' + ax); }
     refreshHeaderBackup_(ss);
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
@@ -1309,6 +1310,87 @@ function setDayOffRules_(ss, dayName) {
     });
     if (changed) sh.setConditionalFormatRules(rules);
   });
+}
+
+// ===== تخفيف Inactive: اللي ملهمش ولا خانة حضور في الشهور اللي في الشيت -> الأرشيف =====
+// الشرط: Statues = Inactive + تاريخ الـ Inactive (عمود A) قبل أول يوم في الشيت + كل خانات الحضور فاضية.
+// بيتنقلوا لتابة "Inactive Archive" في شيت الأرشيف (CAIID01 - Attendance Archive) بتاريخ الأرشفة + A..L.
+// الـ ID بيفضل محجوز (بيتضاف لـ ID_List لو مش موجود) عشان محدش ياخد نفس الرقم.
+// لو حد منهم اتقبل تاني من Onboarding بيرجع CAIID01 بنفس الـ ID عادي.
+// بتشتغل لوحدها مع monthlyRoll أول كل شهر، وممكن تشغّلها بإيدك: archiveIdleInactive
+function archiveIdleInactive() {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(300000);
+  try { archiveIdleInactive_(SpreadsheetApp.getActive(), SpreadsheetApp.openById(ARCH_ID)); }
+  finally { lock.releaseLock(); }
+}
+
+function archiveIdleInactive_(ss, arch) {
+  var ina = ss.getSheetByName(INACTIVE); if (!ina) return;
+  var cols = dateCols_(ina); if (!cols.length) return;
+  var windowStart = cols[0].d; // أول يوم في الشيت
+  var lastRow = lastIdRow_(ina); if (lastRow < FIRST_DATA_ROW) return;
+  var width = Math.max(ina.getLastColumn(), COL_STATUS);
+  var n = lastRow - FIRST_DATA_ROW + 1;
+  var vals = ina.getRange(FIRST_DATA_ROW, 1, n, width).getValues();
+  var idle = [];
+  for (var i = 0; i < n; i++) {
+    var r = vals[i];
+    var id = String(r[COL_ID - 1]).trim();
+    if (!id) continue;
+    if (String(r[COL_STATUS - 1]).trim().toLowerCase() !== 'inactive') continue;
+    var dt = r[COL_DATE - 1];
+    if (!(dt instanceof Date) || dt >= windowStart) continue;
+    var empty = true;
+    for (var c = COL_STATUS; c < width; c++) if (String(r[c]).trim() !== '') { empty = false; break; }
+    if (empty) idle.push(i);
+  }
+  if (!idle.length) { Logger.log('nothing to archive'); return; }
+
+  // 1) نسخة في الأرشيف الأول
+  var a = arch.getSheetByName('Inactive Archive') || arch.insertSheet('Inactive Archive');
+  if (a.getLastRow() === 0) {
+    var hdr = ina.getRange(2, 1, 1, COL_STATUS).getDisplayValues()[0];
+    a.getRange(1, 1, 1, COL_STATUS + 1).setValues([['Archived On'].concat(hdr)]);
+  }
+  var today = today_();
+  var out = idle.map(function (i) { return [today].concat(vals[i].slice(0, COL_STATUS)); });
+  var at = a.getLastRow() + 1;
+  if (a.getMaxRows() < at + out.length) a.insertRowsAfter(a.getMaxRows(), at + out.length - a.getMaxRows());
+  a.getRange(at, 1, out.length, COL_STATUS + 1).setValues(out);
+  SpreadsheetApp.flush();
+
+  // 2) الـ IDs تفضل محجوزة
+  var idl = ss.getSheetByName('ID_List');
+  if (idl) {
+    var have = {};
+    if (idl.getLastRow() >= 1) idl.getRange(1, 1, idl.getLastRow(), 1).getValues().forEach(function (r) { have[String(r[0]).trim().toLowerCase()] = true; });
+    var add = [];
+    idle.forEach(function (i) { var id = String(vals[i][COL_ID - 1]).trim(); if (!have[id.toLowerCase()]) { have[id.toLowerCase()] = true; add.push([id]); } });
+    if (add.length) {
+      var s0 = idl.getLastRow() + 1;
+      if (idl.getMaxRows() < s0 + add.length) idl.insertRowsAfter(idl.getMaxRows(), s0 + add.length - idl.getMaxRows());
+      idl.getRange(s0, 1, add.length, 1).setValues(add);
+    }
+  }
+
+  // 3) المسح من Inactive (من تحت لفوق، كل مجموعة صفوف ورا بعض مرة واحدة)
+  var saved = clearFilters_([ina]);
+  try {
+    var k = idle.length - 1;
+    while (k >= 0) {
+      var end = idle[k], start = end;
+      while (k - 1 >= 0 && idle[k - 1] === start - 1) { k--; start--; }
+      ina.deleteRows(FIRST_DATA_ROW + start, end - start + 1);
+      k--;
+    }
+  } finally { restoreFilters_(saved); }
+
+  var now = new Date();
+  writeLog_(idle.map(function (i) {
+    return [now, CUR_USER_ || 'auto', 'Inactive → Archive', 'Archived (no attendance)', String(vals[i][COL_ID - 1]).trim(), vals[i][COL_NAME - 1], '', ''];
+  }));
+  Logger.log('archived ' + idle.length + ' idle inactive rows');
 }
 
 // Branch_IDs: قيم ثابتة من NIM بدل IMPORTRANGE (الـ ID Check وأرقام الـ IDs بيقروا منها)
