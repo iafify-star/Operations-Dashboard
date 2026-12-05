@@ -1235,3 +1235,86 @@ function migrateNow() {
   setupLiveWindow_();
   installRollTrigger_();
 }
+
+
+// ===== تخفيف الشيت: من غير TODAY / NOW / IMPORTRANGE =====
+// الحاجات دي بتخلي الشيت يحسب من الأول مع كل تعديل. بدلها السكريبت بيكتب القيم مرة واحدة كل يوم:
+// 1) تواريخ Absence Report (C4, C5) و New Hires by Office (B3) بتتكتب DATE ثابتة كل يوم.
+// 2) تلوين يوم الأوف بقى "النص = اسم اليوم" بدل NOW()، واسم اليوم بيتحدث لما اليوم يتغير
+//    (نفس الحساب القديم: الساعة دلوقتي + ساعتين).
+// 3) Branch_IDs بقت قيم ثابتة بتتنسخ من NIM (Data!A2:B6000) مرة كل يوم بدل IMPORTRANGE.
+// شغّل setupLight مرة واحدة بس (من حساب المالك). بعد كده lightRefresh بتشتغل لوحدها كل ساعة.
+var NIM_ID_ = '1GaMh4GIfanzEvJYpbtvuVLpawERz_-kRzSrWyqovpXs';
+var DAYOFF_COL_ = { 'CAIID01': 9, 'Inactive': 9, 'Termination': 9, 'Management': 8 }; // عمود Week off
+var WEEKDAYS_ = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+function setupLight() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'lightRefresh') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('lightRefresh').timeBased().everyHours(1).create();
+  var props = PropertiesService.getScriptProperties();
+  props.deleteProperty('LIGHT_DAY'); props.deleteProperty('LIGHT_DATE');
+  lightRefresh();
+  Logger.log('done: dates, day-off colors and Branch_IDs are now static; lightRefresh runs every hour');
+}
+
+function lightRefresh() {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(60000); } catch (x) { return; }
+  try {
+    var ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
+    var props = PropertiesService.getScriptProperties();
+    var now = new Date();
+    var dayName = Utilities.formatDate(new Date(now.getTime() + 2 * 3600000), tz, 'EEEE'); // زي NOW()+(2/24)
+    if (props.getProperty('LIGHT_DAY') !== dayName) {
+      setDayOffRules_(ss, dayName);
+      props.setProperty('LIGHT_DAY', dayName);
+    }
+    var todayStr = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+    if (props.getProperty('LIGHT_DATE') !== todayStr) {
+      setStaticDates_(ss, todayStr);
+      try { refreshBranchIds_(ss); } catch (bx) { console.log('Branch_IDs refresh failed: ' + bx); }
+      props.setProperty('LIGHT_DATE', todayStr);
+    }
+  } finally { lock.releaseLock(); }
+}
+
+// تواريخ ثابتة (DATE) مكان TODAY() - بتتكتب مرة في اليوم
+function setStaticDates_(ss, todayStr) {
+  var p = todayStr.split('-'), y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+  var ab = ss.getSheetByName('Absence Report');
+  if (ab) {
+    ab.getRange('C4').setFormula('=DATE(' + y + ',' + m + ',1)');
+    ab.getRange('C5').setFormula('=DATE(' + y + ',' + m + ',' + d + ')-1');
+  }
+  var nh = ss.getSheetByName('New Hires by Office');
+  if (nh) nh.getRange('B3').setFormula('=DATE(' + y + ',' + m + ',1)');
+}
+
+// تلوين يوم الأوف: "النص = اسم اليوم" بدل الفورمولا اللي فيها NOW()
+function setDayOffRules_(ss, dayName) {
+  Object.keys(DAYOFF_COL_).forEach(function (name) {
+    var sh = ss.getSheetByName(name); if (!sh) return;
+    var col = DAYOFF_COL_[name], changed = false;
+    var rules = sh.getConditionalFormatRules().map(function (r) {
+      var bc = r.getBooleanCondition(); if (!bc) return r;
+      var type = bc.getCriteriaType(), vals = bc.getCriteriaValues();
+      var rg = r.getRanges();
+      var onCol = rg.length && rg[0].getColumn() === col && rg[0].getNumColumns() === 1;
+      var isNow = type === SpreadsheetApp.BooleanCriteria.CUSTOM_FORMULA && /NOW\(/i.test(String(vals[0]));
+      var isDay = type === SpreadsheetApp.BooleanCriteria.TEXT_EQUAL_TO && WEEKDAYS_.indexOf(String(vals[0])) >= 0;
+      if (!onCol || !(isNow || isDay)) return r;
+      if (isDay && String(vals[0]) === dayName) return r;
+      changed = true;
+      return r.copy().whenTextEqualTo(dayName).build();
+    });
+    if (changed) sh.setConditionalFormatRules(rules);
+  });
+}
+
+// Branch_IDs: قيم ثابتة من NIM بدل IMPORTRANGE (الـ ID Check وأرقام الـ IDs بيقروا منها)
+function refreshBranchIds_(ss) {
+  var vals = SpreadsheetApp.openById(NIM_ID_).getSheetByName('Data').getRange('A2:B6000').getValues();
+  var dst = ss.getSheetByName(BRANCH); if (!dst) return;
+  if (dst.getMaxRows() < vals.length) dst.insertRowsAfter(dst.getMaxRows(), vals.length - dst.getMaxRows());
+  dst.getRange(1, 1, vals.length, 2).setValues(vals);
+}
