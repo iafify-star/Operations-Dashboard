@@ -283,7 +283,7 @@ const messages = {
     pkSearch: "Search name or user…", pkTopTitle: "Top performers", pkTopSubtitle: "Top 5 by units per hour",
     pkBottomTitle: "Needs follow-up", pkBottomSubtitle: "Lowest 5 by achievement", pkWarehouseTitle: "Warehouse summary", pkWarehouseSubtitle: "Pickers and output in each warehouse",
     pkTableTitle: "Hourly output by picker", pkTableSubtitle: "In each cell the large figure is units picked and the small one is what was required that hour",
-    pkNote: "An hour's target = the warehouse's hourly target plus what the hour before fell short by, capped at what could be picked (pending without OOS). Required per picker = the hour's target ÷ the pickers who worked it. The hour in progress is not scored yet.",
+    pkNote: "The day's plan is spread over 12 hours (3 AM–3 PM). An hour's target = the warehouse's hourly target plus what the hour before fell short by, capped at what could be picked (pending without OOS). Required per picker = the hour's target ÷ the pickers who worked it. The hour in progress is not scored yet.",
     pkPicker: "Picker", pkHours: "Hours", pkDone: "Picked", pkRequired: "Required", pkRate: "Achieved", pkPerHour: "units/h",
     pkPickersCol: "Pickers", pkMetCol: "On target", pkMissedCol: "Below", pkNoData: "No picker data yet.", pkNoMatch: "No picker matches the filters.",
     pkShowing: "pickers", pkOf: "of", pkNowOnly: "only worked in the hour in progress",
@@ -329,7 +329,7 @@ const messages = {
     rptPickHourHeading: "Hourly Picking Report", rptShiftHeading: "End of Shift Report", rptPeriod: "Period", rptShift: "Shift", rptWarehouse: "Warehouse",
     rptHoursSection: "Units picked each hour", rptRemainingSection: "Remaining by warehouse", rptTopSection: "Top performers", rptBottomSection: "Needs follow-up",
     rptPickersSection: "Each picker in the period", rptLastHourDone: "Picked at", rptCumulative: "Picked in period", rptHoursMet: "Hours on target",
-    rptPickerTargetNote: "Pickers table: every picker is held to a fixed {target} units an hour, listed from fewest units to most.", rptNote: "Figures come from Minutes Central. An hour's target = the warehouse's hourly target plus what the hour before fell short by, capped at what could be picked (pending without OOS). Required per picker = that target ÷ the pickers who worked the hour. The hour in progress is not scored.",
+    rptPickerTargetNote: "Pickers table: every picker is held to a fixed {target} units an hour, listed from fewest units to most.", rptNote: "Figures come from Minutes Central. The day's plan is spread over 12 hours (3 AM–3 PM). An hour's target = the warehouse's hourly target plus what the hour before fell short by, capped at what could be picked (pending without OOS). Required per picker = that target ÷ the pickers who worked the hour. The hour in progress is not scored.",
     searchWarehouse: "Search warehouses…", warehouse: "Warehouse",
     totalRequired: "Total required", actualCompleted: "Completed",
     remaining: "Remaining", shortages: "OOS", hourlyTarget: "Target / hr",
@@ -646,7 +646,8 @@ function parseLive(rows) {
     },
   };
 }
-let locale = "ar";
+// The site is English only; the Arabic dictionary stays only so sheet text can be matched.
+let locale = "en";
 let lastSyncAt;
 let lastSyncError = "";
 
@@ -1227,6 +1228,10 @@ function typeShare(code) {
   return all ? types.reduce((total, type) => total + workOf(type), 0) / all : 1;
 }
 
+// The day's picking plan is spread over 12 hours, 3 AM to 3 PM; other hours only carry what is still short.
+const PLAN_START_HOUR = 3;
+const PLAN_END_HOUR = 15;
+
 function pickerProductivity(data, { allHours = false, from = null, to = null } = {}) {
   const reportHour = latestReportHour(data);
   const hourRows = ((allHours ? data.pickingHourly : hourlyView(data.pickingHourly))?.records || []).filter((row) => {
@@ -1265,7 +1270,8 @@ function pickerProductivity(data, { allHours = false, from = null, to = null } =
     dayHours.forEach((hour) => {
       const pickedSince = dayHours.filter((later) => later >= hour).reduce((total, later) => total + (units.get(later) || 0), 0);
       const estimate = pickable === null ? Infinity : pickable + pickedSince;
-      const hourTarget = Math.min(base + carry, pickableAt(code, hour) ?? estimate);
+      const planned = hour >= PLAN_START_HOUR && hour < PLAN_END_HOUR ? base : 0;
+      const hourTarget = Math.min(planned + carry, pickableAt(code, hour) ?? estimate);
       targets.set(hour, hourTarget);
       if (!dayOpen(hour)) carry = Math.max(0, hourTarget - (units.get(hour) || 0));
     });
@@ -2298,9 +2304,7 @@ function applyLocale() {
   document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
     element.alt = t(element.dataset.i18nAlt);
   });
-  $("#languageButton").textContent = isEnglish ? "عربي" : "EN";
   syncThemeButton();
-  $("#languageButton").setAttribute("aria-label", isEnglish ? "التبديل إلى العربية" : "Switch to English");
   $("#autoRefresh").setAttribute("aria-label", t("autoRefresh"));
   document.title = isEnglish ? "noon minutes | Operations Dashboard" : "نون مينتس | لوحة العمليات";
   document.querySelector('meta[name="description"]').content = t("pageIntro");
@@ -2721,7 +2725,7 @@ function renderWarehouseTable(data) {
     ${[2, 3, 4, 5, 6].map((index, position) => barCell(textAt(row, index), maxima[position], barColors[position])).join("")}
     <td>${progressCell(textAt(row, 7))}</td></tr>`).join("") : `<tr><td colspan="7" class="empty-state">${t("noMatches")}</td></tr>`;
   $("#warehouseCount").textContent = locale === "ar"
-    ? `${filtered.length} من ${data.warehouses.length} ${t("warehouseCount")}`
+    ? `${filtered.length} ${locale === "ar" ? "من" : "of"} ${data.warehouses.length} ${t("warehouseCount")}`
     : `${filtered.length} of ${data.warehouses.length} ${t("warehouseCount")}`;
   $("#warehouseTotal").textContent = `${t("overallTotal")}: ${textAt(data.warehouseTotal, 2)} ${t("required")} · ${textAt(data.warehouseTotal, 3)} ${t("done")}`;
 }
@@ -3578,10 +3582,6 @@ $("#themeButton").addEventListener("click", () => {
   syncThemeButton();
 });
 $("#refreshButton").addEventListener("click", loadDashboard);
-$("#languageButton").addEventListener("click", () => {
-  locale = locale === "ar" ? "en" : "ar";
-  applyLocale();
-});
 $("#autoRefresh").addEventListener("change", (event) => setAutoRefresh(event.target.checked));
 $("#warehouseSearch").addEventListener("input", () => {
   if (dashboardData) renderWarehouseTable(dashboardData);

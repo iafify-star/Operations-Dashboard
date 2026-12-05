@@ -645,7 +645,8 @@ table tfoot td { padding: 10px 13px; border-top: 1px solid #ffe90033; background
 .picker-rank-value small { color: var(--muted-2); font-size: 8px; direction: ltr; }
 .picker-name { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .picker-name > span:last-child { display: grid; min-width: 0; }
-.picker-name strong { overflow: hidden; color: #eef3fb; font-size: 10.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.picker-name strong { color: #eef3fb; font-size: 10.5px; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; white-space: normal; }
+td .picker-name { min-width: 140px; }
 .picker-name small { color: var(--muted-2); font: 500 8.5px "Segoe UI", sans-serif; }
 .picker-rank-no { display: grid; place-items: center; flex: 0 0 21px; width: 21px; height: 21px; border-radius: 6px; background: #ffe90014; color: var(--brand-yellow); font: 700 9px "Segoe UI", sans-serif; }
 .picker-summary td, .picker-summary th { padding: 9px 10px; }
