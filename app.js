@@ -57,7 +57,7 @@ const messages = {
     plKpiPending: "قطع لسه ما اتلقطتش", plKpiTop20: "نصيب أعلى 20 لوكيشن", plKpiBig: "لوكيشنات فيها 30 قطعة أو أكتر", plKpiBigSub: "ابدأ بيها الأول",
     plKpiZones: "الفاضل في الزونات دلوقتي", plLocationsWord: "لوكيشن", plUnitsWord: "قطعة", plZonesWord: "زون", plWarehouseSub: "قطعة لسه ما اتلقطتش", plBiggest: "أكبر لوكيشن:",
     plNone: "مفيش لوكيشنات فيها كميات فاضلة.", plNoZones: "مفيش زونات فيها شغل فاضل.", plPendingCol: "الفاضل", plRunningCol: "تراكمي", plCluster: "الكلاستر",
-    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plPickersNames: "البيكرز", plNobody: "محدش لسه",
+    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plJustStarted: "لسه بادئ", plNotPickedYet: "+{count} في الزون لسه ما لقطوش", plPickersNames: "البيكرز", plNobody: "محدش لسه",
     plInProgress: "جاري تلقيطه", plShareLeft: "% من فاضل المخزن", plPickedCol: "اتلقط", plShareWorkers: "% من الشغالين", plZonesExcel: "الزونات Excel", plZonesExcelTitle: "تنزيل جدول الزونات دلوقتي في ملف Excel", plDone: "الإنجاز", plClearIn: "يخلص في", plMinutes: "دقيقة",
     rptPendingByType: "الفاضل في كل نوع بيك (Pending)", rptOfPending: "من الـ Pending", rptOosByHour: "OOS كل ساعة", rptSnapshotAt: "وقت التحديث",
     rptOosChange: "الزيادة عن اللي قبلها", rptOosEmpty: "OOS بالساعة بيتسجل مع كل تحديث للأرقام، ولسه مفيش تحديثات النهارده.",
@@ -301,7 +301,7 @@ const messages = {
     plKpiPending: "Units still to pick", plKpiTop20: "Share of the top 20 locations", plKpiBig: "Locations with 30+ units", plKpiBigSub: "start with these",
     plKpiZones: "Left in zones now", plLocationsWord: "locations", plUnitsWord: "units", plZonesWord: "zones", plWarehouseSub: "units still to pick", plBiggest: "Largest:",
     plNone: "No locations have units left.", plNoZones: "No zone has work left.", plPendingCol: "Left", plRunningCol: "Running", plCluster: "Cluster",
-    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plPickersNames: "Pickers", plNobody: "Nobody yet",
+    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plJustStarted: "just started", plNotPickedYet: "+{count} on the zone, no units picked yet", plPickersNames: "Pickers", plNobody: "Nobody yet",
     plInProgress: "In progress", plShareLeft: "% of WH left", plPickedCol: "Picked", plShareWorkers: "% of pickers", plZonesExcel: "Zones Excel", plZonesExcelTitle: "Download the zones-now table as Excel", plDone: "Done %", plClearIn: "Clears in", plMinutes: "min",
     rptPendingByType: "Pending by picking type", rptOfPending: "Share of pending", rptOosByHour: "OOS through the day", rptSnapshotAt: "Updated at",
     rptOosChange: "Change since previous", rptOosEmpty: "OOS by hour is recorded with every sync; there are none yet today.",
@@ -543,7 +543,7 @@ function parsePickerZones(rows, dayKey) {
     const zone = textAt(row, at("zone"));
     if (textAt(row, at("date_key")) !== dayKey || !user || !zone) return;
     const key = `${parseNumber(textAt(row, at("hour")))}|${user}`;
-    zones.set(key, [...(zones.get(key) || []), { zone, key: warehouseKey(textAt(row, at("warehouse"))), type: textAt(row, at("picking_type")), picked: parseNumber(textAt(row, at("picked_qty"))) }]);
+    zones.set(key, [...(zones.get(key) || []), { zone, key: warehouseKey(textAt(row, at("warehouse"))), type: textAt(row, at("picking_type")), picked: parseNumber(textAt(row, at("picked_qty"))), open: at("open") >= 0 && textAt(row, at("open")) === "1" }]);
   });
   return zones;
 }
@@ -3352,14 +3352,15 @@ function planZoneBoard() {
     const [itemHour, user] = id.split("|");
     // The hour in progress and the one before it, so the start of an hour still shows who is on each zone.
     if (hour === null || Number(itemHour) < hour - 1) return;
-    items.filter((item) => item.picked > 0 && planInScope(item)).forEach((item) => {
+    items.filter((item) => (item.picked > 0 || item.open) && planInScope(item)).forEach((item) => {
       const zone = entry(item.key, item.zone);
       if (!zone.types.has(item.type)) zone.types.set(item.type, 0);
-      zone.people.set(user, (zone.people.get(user) || 0) + item.picked);
+      const person = zone.people.get(user) || { units: 0, open: false };
+      zone.people.set(user, { units: person.units + item.picked, open: person.open || item.open });
     });
   });
   const rows = [...board.values()].map((item) => {
-    const people = [...item.people.entries()].sort((left, right) => right[1] - left[1]).map(([user, units]) => ({ user, name: names.get(user) || user, units: Math.round(units) }));
+    const people = [...item.people.entries()].sort((left, right) => right[1].units - left[1].units).map(([user, person]) => ({ user, name: names.get(user) || user, units: Math.round(person.units), open: person.open }));
     return { ...item, people, working: Math.max(people.length, item.live), leftShare: allLeft ? item.pending / allLeft : null };
   }).filter((item) => item.pending > 0 || item.people.length).sort((left, right) => right.pending - left.pending || right.working - left.working);
   return { rows, hour };
@@ -3407,7 +3408,7 @@ function renderPlanPage(data) {
   const { rows: boardRows, hour: boardHour } = planZoneBoard();
   const boardMax = Math.max(1, ...boardRows.map((item) => item.pending));
   $("#planBoardSubtitle").textContent = t("plBoardSubtitle").replace("{hour}", boardHour === null ? "—" : `${clockHour(Math.max(0, boardHour - 1))} to now`);
-  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(typeLabel(item.types))}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.length ? item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${formatNumber(person.units)}</small></span>`).join("") : `<span class="zone-nobody">${t("plNobody")}</span>`}</td></tr>`).join("");
+  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(typeLabel(item.types))}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${person.units ? formatNumber(person.units) : t("plJustStarted")}</small></span>`).join("")}${item.working > item.people.length ? `<span class="zone-nobody">${t("plNotPickedYet").replace("{count}", formatNumber(item.working - item.people.length))}</span>` : ""}${!item.working ? `<span class="zone-nobody">${t("plNobody")}</span>` : ""}</td></tr>`).join("");
   $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plPendingCol")}</th><th>${t("plShareLeft")}</th><th>${t("plWorking")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="8" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
   $("#planZonesUpdated").textContent = planZones[0]?.updated ? `${t("pkSiteUpdate")} ${planZones[0].updated}` : "";
 }
@@ -3418,7 +3419,7 @@ function planZonesNowSheet(XLSX) {
   const sheet = XLSX.utils.aoa_to_sheet([[t("plBoardTitle")], [t("pkSiteUpdate"), planZones[0]?.updated || "", "", t("plPickersNames"), hour === null ? "" : `${clockHour(Math.max(0, hour - 1))} to now`], [],
     ["#", t("icZone"), t("warehouse"), t("pkTypeCol"), t("plPendingCol"), t("plShareLeft"), t("plWorking"), t("plPickersNames")],
     ...rows.map((item, index) => [index + 1, item.zone, item.key, typeLabel(item.types), item.pending, item.leftShare === null ? "" : Math.round(item.leftShare * 1000) / 1000, item.working,
-      item.people.map((person) => `${person.name} (${person.units})`).join(", ")])]);
+      [...item.people.map((person) => `${person.name} (${person.units || t("plJustStarted")})`), ...(item.working > item.people.length ? [t("plNotPickedYet").replace("{count}", item.working - item.people.length)] : [])].join(", ")])]);
   rows.forEach((_, index) => {
     const cell = sheet[`F${index + 5}`];
     if (cell && cell.t === "n") cell.z = "0%";
