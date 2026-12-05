@@ -57,6 +57,7 @@ const messages = {
     plKpiPending: "قطع لسه ما اتلقطتش", plKpiTop20: "نصيب أعلى 20 لوكيشن", plKpiBig: "لوكيشنات فيها 30 قطعة أو أكتر", plKpiBigSub: "ابدأ بيها الأول",
     plKpiZones: "الفاضل في الزونات دلوقتي", plLocationsWord: "لوكيشن", plUnitsWord: "قطعة", plZonesWord: "زون", plWarehouseSub: "قطعة لسه ما اتلقطتش", plBiggest: "أكبر لوكيشن:",
     plNone: "مفيش لوكيشنات فيها كميات فاضلة.", plNoZones: "مفيش زونات فيها شغل فاضل.", plPendingCol: "الفاضل", plRunningCol: "تراكمي", plCluster: "الكلاستر",
+    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plPickersNames: "البيكرز", plNobody: "محدش لسه",
     plInProgress: "جاري تلقيطه", plShareLeft: "% من فاضل المخزن", plPickedCol: "اتلقط", plShareWorkers: "% من الشغالين", plZonesExcel: "الزونات Excel", plZonesExcelTitle: "تنزيل جدول الزونات دلوقتي في ملف Excel", plDone: "الإنجاز", plClearIn: "يخلص في", plMinutes: "دقيقة",
     rptPendingByType: "الفاضل في كل نوع بيك (Pending)", rptOfPending: "من الـ Pending", rptOosByHour: "OOS كل ساعة", rptSnapshotAt: "وقت التحديث",
     rptOosChange: "الزيادة عن اللي قبلها", rptOosEmpty: "OOS بالساعة بيتسجل مع كل تحديث للأرقام، ولسه مفيش تحديثات النهارده.",
@@ -300,6 +301,7 @@ const messages = {
     plKpiPending: "Units still to pick", plKpiTop20: "Share of the top 20 locations", plKpiBig: "Locations with 30+ units", plKpiBigSub: "start with these",
     plKpiZones: "Left in zones now", plLocationsWord: "locations", plUnitsWord: "units", plZonesWord: "zones", plWarehouseSub: "units still to pick", plBiggest: "Largest:",
     plNone: "No locations have units left.", plNoZones: "No zone has work left.", plPendingCol: "Left", plRunningCol: "Running", plCluster: "Cluster",
+    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plPickersNames: "Pickers", plNobody: "Nobody yet",
     plInProgress: "In progress", plShareLeft: "% of WH left", plPickedCol: "Picked", plShareWorkers: "% of pickers", plZonesExcel: "Zones Excel", plZonesExcelTitle: "Download the zones-now table as Excel", plDone: "Done %", plClearIn: "Clears in", plMinutes: "min",
     rptPendingByType: "Pending by picking type", rptOfPending: "Share of pending", rptOosByHour: "OOS through the day", rptSnapshotAt: "Updated at",
     rptOosChange: "Change since previous", rptOosEmpty: "OOS by hour is recorded with every sync; there are none yet today.",
@@ -3321,40 +3323,46 @@ function planInScope(item) {
     && (!search || item.zone.toLowerCase().includes(search) || (item.location || "").toLowerCase().includes(search));
 }
 
-// What each zone still has to pick: locations holding units, the units in them (from the export),
-// what Zone Level View shows left right now, and the zone's biggest location. Largest first.
-function planZoneTotals(locations, zones) {
-  const liveLeft = new Map();
-  zones.forEach((zone) => liveLeft.set(`${zone.key}|${zone.zone}`, (liveLeft.get(`${zone.key}|${zone.zone}`) || 0) + zone.pending));
-  const totals = new Map();
-  locations.forEach((item) => {
-    const id = `${item.key}|${item.zone}`;
-    if (!totals.has(id)) totals.set(id, { key: item.key, zone: item.zone, count: 0, pending: 0, types: new Map(), top: item });
-    const total = totals.get(id);
-    total.count += 1;
-    total.pending += item.pending;
-    total.types.set(item.type, (total.types.get(item.type) || 0) + item.pending);
-    if (item.pending > total.top.pending) total.top = item;
-  });
-  return [...totals.entries()].map(([id, total]) => ({ ...total, live: liveLeft.has(id) ? liveLeft.get(id) : null }))
-    .sort((left, right) => right.pending - left.pending);
+// One row per zone for the plan's filters, biggest left first: what Zone Level View shows left, and the pickers who
+// picked in the zone in the latest synced hour or the one before it, with their units. Left is also given as a share of everything left in
+// the chosen warehouses, whatever the type or search filter.
+function clockHour(hour) {
+  return `${hour % 12 || 12} ${hour < 12 ? "AM" : "PM"}`;
 }
 
-// Zone Level View for the plan's filters, biggest left first. Each zone's left and pickers are also given as a share
-// of everything left and everyone working in the chosen warehouses, whatever the type or search filter.
-function planZonesNow() {
-  const inWarehouses = planZones.filter((zone) => !planFilter.warehouses || planFilter.warehouses.includes(zone.key));
-  const allLeft = inWarehouses.reduce((sum, zone) => sum + zone.pending, 0);
-  const allPickers = inWarehouses.reduce((sum, zone) => sum + zone.pickers, 0);
-  const zones = planZones.filter(planInScope).filter((zone) => zone.pending > 0 || zone.inProgress > 0).sort((left, right) => right.pending - left.pending);
-  return zones.map((zone) => ({
-    ...zone,
-    leftShare: allLeft ? zone.pending / allLeft : null,
-    doneShare: zone.planned ? zone.completed / zone.planned : null,
-    pickerShare: allPickers ? zone.pickers / allPickers : null,
-    // Minutes to clear the zone at its current pace: what is left over the units its active pickers manage per hour.
-    clearMinutes: zone.pickers && zone.ipp ? (zone.pending / (zone.ipp * zone.pickers)) * 60 : null,
-  }));
+function planZoneBoard() {
+  const allLeft = planZones.filter((zone) => !planFilter.warehouses || planFilter.warehouses.includes(zone.key)).reduce((sum, zone) => sum + zone.pending, 0);
+  const hours = [...pickerZones.keys()].map((key) => Number(key.split("|")[0]));
+  const hour = hours.length ? Math.max(...hours) : null;
+  const names = new Map();
+  if (dashboardData) pickerProductivity(dashboardData, { allHours: true }).pickers.forEach((picker) => names.set(picker.user.toLowerCase().split("@")[0], picker.name || picker.fullName || picker.user));
+  const board = new Map();
+  const entry = (key, zone) => {
+    const id = `${key}|${zone}`;
+    if (!board.has(id)) board.set(id, { key, zone, types: new Map(), pending: 0, live: 0, people: new Map() });
+    return board.get(id);
+  };
+  planZones.filter(planInScope).forEach((zone) => {
+    const item = entry(zone.key, zone.zone);
+    item.pending += zone.pending;
+    item.live += zone.pickers;
+    item.types.set(zone.type, (item.types.get(zone.type) || 0) + zone.pending + zone.inProgress);
+  });
+  pickerZones.forEach((items, id) => {
+    const [itemHour, user] = id.split("|");
+    // The hour in progress and the one before it, so the start of an hour still shows who is on each zone.
+    if (hour === null || Number(itemHour) < hour - 1) return;
+    items.filter((item) => item.picked > 0 && planInScope(item)).forEach((item) => {
+      const zone = entry(item.key, item.zone);
+      if (!zone.types.has(item.type)) zone.types.set(item.type, 0);
+      zone.people.set(user, (zone.people.get(user) || 0) + item.picked);
+    });
+  });
+  const rows = [...board.values()].map((item) => {
+    const people = [...item.people.entries()].sort((left, right) => right[1] - left[1]).map(([user, units]) => ({ user, name: names.get(user) || user, units: Math.round(units) }));
+    return { ...item, people, working: Math.max(people.length, item.live), leftShare: allLeft ? item.pending / allLeft : null };
+  }).filter((item) => item.pending > 0 || item.people.length).sort((left, right) => right.pending - left.pending || right.working - left.working);
+  return { rows, hour };
 }
 
 // The plan lists the locations holding the most units still to pick, so the floor can clear the big ones first.
@@ -3374,7 +3382,6 @@ function renderPlanPage(data) {
   $("#planStale").textContent = planLocations ? t("plStale").replace("{time}", imported) : t("plMissing");
 
   const total = locations.reduce((sum, item) => sum + item.pending, 0);
-  const shown = locations.slice(0, planFilter.limit);
   const top20 = locations.slice(0, 20).reduce((sum, item) => sum + item.pending, 0);
   const zonePending = zones.reduce((sum, item) => sum + item.pending, 0);
   const kpis = [
@@ -3397,41 +3404,26 @@ function renderPlanPage(data) {
       <span class="remaining-foot">${escapeHtml(t("plBiggest"))} <b>${escapeHtml(item.top?.location || "—")}</b> (${formatNumber(item.top?.pending || 0)})</span>
     </button>`).join("") : `<div class="empty-state">${t("plNone")}</div>`;
 
-  const max = Math.max(1, ...shown.map((item) => item.pending));
-  let running = 0;
-  const locationRows = shown.map((item, index) => {
-    running += item.pending;
-    return `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.location)}</span></td><td>${escapeHtml(item.zone)}</td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(PICKING_TYPE_SHORT[item.type] || item.type)}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / max) * 90))}px"></i></span></td><td>${total ? `${Math.round((running / total) * 100)}%` : "—"}</td></tr>`;
-  }).join("");
-  $("#planTable").innerHTML = `<thead><tr><th>#</th><th>${t("icLocation")}</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plPendingCol")}</th><th>${t("plRunningCol")}</th></tr></thead><tbody>${locationRows || `<tr><td colspan="7" class="empty-state">${t(planLocations ? "plNone" : "plMissing")}</td></tr>`}</tbody>`;
-  $("#planCount").textContent = `${formatNumber(shown.length)} ${t("pkOf")} ${formatNumber(locations.length)} ${t("plLocationsWord")}`;
-
-  const zoneTotals = planZoneTotals(locations, zones);
-  const zoneMax = Math.max(1, ...zoneTotals.map((item) => item.pending));
-  const zoneTotalRows = zoneTotals.map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone)}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(typeLabel(item.types))}</td><td>${formatNumber(item.count)}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / zoneMax) * 90))}px"></i></span></td><td>${item.live === null ? "—" : formatNumber(item.live)}</td><td><span class="plan-location">${escapeHtml(item.top.location)}</span> (${formatNumber(item.top.pending)})</td></tr>`).join("");
-  $("#planZoneTotals").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plZoneLocations")}</th><th>${t("plPendingCol")}</th><th>${t("plLiveLeft")}</th><th>${t("plBiggestCol")}</th></tr></thead><tbody>${zoneTotalRows || `<tr><td colspan="8" class="empty-state">${t(planLocations ? "plNone" : "plMissing")}</td></tr>`}</tbody>`;
-  $("#planZoneTotalsCount").textContent = `${formatNumber(zoneTotals.length)} ${t("plZonesWord")}`;
-
-  const share = (value) => (value === null ? "—" : `${Math.round(value * 100)}%`);
-  const zoneRows = planZonesNow().map((zone, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(zone.zone)}</span></td><td class="warehouse-name">${escapeHtml(zone.key)}</td><td>${escapeHtml(PICKING_TYPE_SHORT[zone.type] || zone.type)}</td><td>${escapeHtml(zone.cluster)}</td><td><b>${formatNumber(zone.pending)}</b></td><td>${share(zone.leftShare)}</td><td>${formatNumber(zone.completed)}</td><td>${share(zone.doneShare)}</td><td><b>${formatNumber(zone.pickers)}</b></td><td>${share(zone.pickerShare)}</td><td>${formatNumber(zone.inProgress)}</td><td>${zone.ipp ? formatNumber(zone.ipp) : "—"}</td><td>${zone.clearMinutes === null ? "—" : `${formatNumber(zone.clearMinutes)} ${t("plMinutes")}`}</td></tr>`).join("");
-  $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plCluster")}</th><th>${t("plPendingCol")}</th><th>${t("plShareLeft")}</th><th>${t("plPickedCol")}</th><th>${t("plDone")}</th><th>${t("pkStatusActive")}</th><th>${t("plShareWorkers")}</th><th>${t("plInProgress")}</th><th>IPP</th><th>${t("plClearIn")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="14" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
+  const { rows: boardRows, hour: boardHour } = planZoneBoard();
+  const boardMax = Math.max(1, ...boardRows.map((item) => item.pending));
+  $("#planBoardSubtitle").textContent = t("plBoardSubtitle").replace("{hour}", boardHour === null ? "—" : `${clockHour(Math.max(0, boardHour - 1))} to now`);
+  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(typeLabel(item.types))}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.length ? item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${formatNumber(person.units)}</small></span>`).join("") : `<span class="zone-nobody">${t("plNobody")}</span>`}</td></tr>`).join("");
+  $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plPendingCol")}</th><th>${t("plShareLeft")}</th><th>${t("plWorking")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="8" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
   $("#planZonesUpdated").textContent = planZones[0]?.updated ? `${t("pkSiteUpdate")} ${planZones[0].updated}` : "";
 }
 
-// The zones-now table as a sheet, shares as real percentages so Excel can sort and sum them.
+// The zones board as a sheet, the share as a real percentage so Excel can sort and sum it.
 function planZonesNowSheet(XLSX) {
-  const share = (value) => (value === null ? "" : Math.round(value * 1000) / 1000);
-  const zones = planZonesNow();
-  const sheet = XLSX.utils.aoa_to_sheet([[t("plZonesTitle")], [t("pkSiteUpdate"), planZones[0]?.updated || ""], [],
-    ["#", t("icZone"), t("warehouse"), t("pkTypeCol"), t("plCluster"), t("plPendingCol"), t("plShareLeft"), t("plPickedCol"), "Planned", t("plDone"), t("pkStatusActive"), t("plShareWorkers"), t("plInProgress"), "IPP", t("plClearIn")],
-    ...zones.map((zone, index) => [index + 1, zone.zone, zone.key, PICKING_TYPE_SHORT[zone.type] || zone.type, zone.cluster, zone.pending, share(zone.leftShare), zone.completed, zone.planned, share(zone.doneShare),
-      zone.pickers, share(zone.pickerShare), zone.inProgress, zone.ipp || "", zone.clearMinutes === null ? "" : Math.round(zone.clearMinutes)])]);
-  // The share columns (G, J, L) show as percentages.
-  zones.forEach((_, index) => ["G", "J", "L"].forEach((column) => {
-    const cell = sheet[`${column}${index + 5}`];
+  const { rows, hour } = planZoneBoard();
+  const sheet = XLSX.utils.aoa_to_sheet([[t("plBoardTitle")], [t("pkSiteUpdate"), planZones[0]?.updated || "", "", t("plPickersNames"), hour === null ? "" : `${clockHour(Math.max(0, hour - 1))} to now`], [],
+    ["#", t("icZone"), t("warehouse"), t("pkTypeCol"), t("plPendingCol"), t("plShareLeft"), t("plWorking"), t("plPickersNames")],
+    ...rows.map((item, index) => [index + 1, item.zone, item.key, typeLabel(item.types), item.pending, item.leftShare === null ? "" : Math.round(item.leftShare * 1000) / 1000, item.working,
+      item.people.map((person) => `${person.name} (${person.units})`).join(", ")])]);
+  rows.forEach((_, index) => {
+    const cell = sheet[`F${index + 5}`];
     if (cell && cell.t === "n") cell.z = "0%";
-  }));
-  sheet["!cols"] = [5, 24, 10, 14, 22, 10, 12, 10, 10, 10, 12, 12, 12, 8, 10].map((wch) => ({ wch }));
+  });
+  sheet["!cols"] = [5, 24, 10, 22, 10, 12, 10, 70].map((wch) => ({ wch }));
   return sheet;
 }
 
@@ -3440,54 +3432,20 @@ async function exportZonesNowExcel(event) {
   const button = event?.currentTarget || $("#planZonesNowExcelButton");
   if (!dashboardData || button.disabled) return;
   const label = button.querySelector(".report-button-label");
+  const idle = label.textContent;
   button.disabled = true;
   label.textContent = t("reportPreparing");
   try {
     const XLSX = await ensureXlsxLibrary();
     const book = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(book, planZonesNowSheet(XLSX), locale === "ar" ? "الزونات دلوقتي" : "Zones now");
-    if (locale === "ar") book.Workbook = { Views: [{ RTL: true }] };
-    XLSX.writeFile(book, `noon-zones-now-${reportStamp()}.xlsx`);
-  } catch (error) {
-    console.error("Excel export failed:", error);
-    alert(t("pkExcelFailed"));
-  } finally {
-    label.textContent = t("plZonesExcel");
-    button.disabled = false;
-  }
-}
-
-// Both plan buttons (in the heading and on the table) download the same file.
-async function exportPlanExcel(event) {
-  const button = event?.currentTarget || $("#planExcelButton");
-  if (!dashboardData || button.disabled) return;
-  const label = button.querySelector(".report-button-label");
-  button.disabled = true;
-  label.textContent = t("reportPreparing");
-  try {
-    const XLSX = await ensureXlsxLibrary();
-    const locations = (planLocations?.rows || []).filter(planInScope);
-    const zones = planZones.filter(planInScope).sort((left, right) => right.pending - left.pending);
-    const locationSheet = XLSX.utils.aoa_to_sheet([[t("plTableTitle")], [t("plUpdated"), planLocations?.importedAt || ""], [],
-      ["#", t("icLocation"), t("icZone"), t("warehouse"), t("pkTypeCol"), t("plPendingCol")],
-      ...locations.map((item, index) => [index + 1, item.location, item.zone, item.key, PICKING_TYPE_SHORT[item.type] || item.type, item.pending])]);
-    locationSheet["!cols"] = [5, 20, 22, 10, 14, 12].map((wch) => ({ wch }));
-    const zoneSheet = planZonesNowSheet(XLSX);
-    const totalsSheet = XLSX.utils.aoa_to_sheet([[t("plZoneTotalsTitle")], [t("plUpdated"), planLocations?.importedAt || ""], [],
-      ["#", t("icZone"), t("warehouse"), t("pkTypeCol"), t("plZoneLocations"), t("plPendingCol"), t("plLiveLeft"), t("plBiggestCol"), t("plBiggestQty")],
-      ...planZoneTotals(locations, zones).map((item, index) => [index + 1, item.zone, item.key, typeLabel(item.types), item.count, item.pending, item.live ?? "", item.top.location, item.top.pending])]);
-    totalsSheet["!cols"] = [5, 22, 10, 26, 12, 10, 12, 20, 10].map((wch) => ({ wch }));
-    const book = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(book, locationSheet, locale === "ar" ? "اللوكيشنات" : "Locations");
-    XLSX.utils.book_append_sheet(book, totalsSheet, locale === "ar" ? "الزونات (الفاضل)" : "Zones (left)");
-    XLSX.utils.book_append_sheet(book, zoneSheet, locale === "ar" ? "الزونات دلوقتي" : "Zones now");
+    XLSX.utils.book_append_sheet(book, planZonesNowSheet(XLSX), "Zones");
     if (locale === "ar") book.Workbook = { Views: [{ RTL: true }] };
     XLSX.writeFile(book, `noon-picking-plan-${reportStamp()}.xlsx`);
   } catch (error) {
     console.error("Excel export failed:", error);
     alert(t("pkExcelFailed"));
   } finally {
-    label.textContent = t("plExcel");
+    label.textContent = idle;
     button.disabled = false;
   }
 }
@@ -3765,9 +3723,7 @@ $("#planWarehouses").addEventListener("click", (event) => {
   planFilter.warehouses = planFilter.warehouses?.length === 1 && planFilter.warehouses[0] === key ? null : [key];
   renderPlanPage(dashboardData);
 });
-$("#planExcelButton").addEventListener("click", exportPlanExcel);
-$("#planTableExcelButton").addEventListener("click", exportPlanExcel);
-$("#planZoneExcelButton").addEventListener("click", exportPlanExcel);
+$("#planExcelButton").addEventListener("click", exportZonesNowExcel);
 $("#planZonesNowExcelButton").addEventListener("click", exportZonesNowExcel);
 function setPlanWarehouseMenu(open) {
   if (!open && planMenuCleared) {

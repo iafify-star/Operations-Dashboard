@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=59">
-    <script src="app.js?v=78" defer></script>
+    <link rel="stylesheet" href="styles.css?v=60">
+    <script src="app.js?v=79" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -316,28 +316,7 @@
             <div class="remaining-grid" id="planWarehouses"></div>
             <article class="panel picker-table-panel plan-panel">
               <div class="panel-heading">
-                <div><span class="panel-icon red">⌖</span><div><h3 data-i18n="plTableTitle">أعلى اللوكيشنات في الكمية اللي لسه ما اتلقطتش</h3><p data-i18n="plTableSubtitle">مترتبة من الأكبر للأصغر، ابدأ من فوق</p></div></div>
-                <div class="picker-table-tools">
-                  <span class="warehouse-count" id="planCount"></span>
-                  <button class="report-button picker-excel-button" id="planTableExcelButton" type="button" title="تنزيل الخطة في ملف Excel" data-i18n-title="plExcelTitle"><span class="report-icon">▦</span><span class="report-button-label" data-i18n="plExcel">الخطة Excel</span></button>
-                </div>
-              </div>
-              <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="planTable"></table></div>
-              <p class="picker-note" data-i18n="plNote">الكمية الفاضلة = القطع اللي لسه Pending (مستنية تتخصص أو مستنية تتلقط) في اللوكيشن، من ملف التصدير اللي بيدخل الشيت كل ساعة. القطع الـ OOS مش محسوبة.</p>
-            </article>
-            <article class="panel picker-table-panel plan-panel">
-              <div class="panel-heading">
-                <div><span class="panel-icon amber">▤</span><div><h3 data-i18n="plZoneTotalsTitle">الزونات: كام لوكيشن وكام قطعة فاضلة</h3><p data-i18n="plZoneTotalsSubtitle">كل زون فيه كام لوكيشن لسه فيه كمية، ومجموع الفاضل، مترتب من الأكبر</p></div></div>
-                <div class="picker-table-tools">
-                  <span class="warehouse-count" id="planZoneTotalsCount"></span>
-                  <button class="report-button picker-excel-button" id="planZoneExcelButton" type="button" title="تنزيل الخطة في ملف Excel" data-i18n-title="plExcelTitle"><span class="report-icon">▦</span><span class="report-button-label" data-i18n="plExcel">الخطة Excel</span></button>
-                </div>
-              </div>
-              <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="planZoneTotals"></table></div>
-            </article>
-            <article class="panel picker-table-panel plan-panel">
-              <div class="panel-heading">
-                <div><span class="panel-icon blue">▦</span><div><h3 data-i18n="plZonesTitle">الزونات دلوقتي</h3><p data-i18n="plZonesSubtitle">من Zone Level View: الفاضل في كل زون ومين شغال فيه، وبيتحدث مع زرار حدّث الداشبورد</p></div></div>
+                <div><span class="panel-icon blue">▦</span><div><h3 data-i18n="plBoardTitle">Zones: what is left and who is on it</h3><p id="planBoardSubtitle"></p></div></div>
                 <div class="picker-table-tools">
                   <span class="warehouse-count" id="planZonesUpdated"></span>
                   <button class="report-button picker-excel-button" id="planZonesNowExcelButton" type="button" title="تنزيل جدول الزونات دلوقتي في ملف Excel" data-i18n-title="plZonesExcelTitle"><span class="report-icon">▦</span><span class="report-button-label" data-i18n="plZonesExcel">الزونات Excel</span></button>
