@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=60">
-    <script src="app.js?v=80" defer></script>
+    <link rel="stylesheet" href="styles.css?v=61">
+    <script src="app.js?v=81" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -142,6 +142,11 @@
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table" id="pickerTable"></table></div>
               <p class="picker-note" data-i18n="pkNote">المطلوب من كل بيكر = مستهدف المخزن في الساعة ÷ عدد البيكرز اللي اشتغلوا فيه الساعة دي. الساعة الحالية لسه شغالة فمش داخلة في الحكم.</p>
+            </article>
+
+            <article class="panel picker-panel picking-hours-panel">
+              <div class="panel-heading"><div><span class="panel-icon teal">◷</span><div><h3 data-i18n="pkByHour">Picking by hour</h3><p data-i18n="pkByHourSub">Units picked each hour in the chosen warehouses, types and hours</p></div></div></div>
+              <div class="table-scroll" id="pickingHours"></div>
             </article>
 
             <section class="incidents-section" id="incidents" aria-labelledby="incidentsTitle" hidden>

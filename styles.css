@@ -637,6 +637,7 @@ table tfoot td { padding: 10px 13px; border-top: 1px solid #ffe90033; background
 .picker-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); gap: 14px; margin-bottom: 14px; }
 .picker-panel, .picker-table-panel { padding: 17px 18px; }
 .picker-panel .panel-heading { margin-bottom: 12px; }
+.picking-hours-panel { margin-top: 16px; }
 .picker-rank-list { display: grid; gap: 7px; }
 .picker-rank-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; background: #0f1b2d; }
 .picker-rank-meta { color: var(--muted); font-size: 9px; }

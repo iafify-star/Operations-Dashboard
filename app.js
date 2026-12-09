@@ -64,6 +64,7 @@ const messages = {
     icTitle: "مشاكل التجهيز (Incident Reported)", icSubtitle: "البلاغات اللي البيكرز عملوها في Minutes Central، بنفس فلاتر المخازن ونوع البيك والوقت اللي فوق",
     icHourReport: "مشاكل الساعة", icHourReportTitle: "تنزيل تقرير مشاكل آخر ساعة خلصت بكل بلاغاتها", icDayReport: "مشاكل اليوم", icDayReportTitle: "تنزيل تقرير إجمالي مشاكل اليوم",
     icExcel: "البلاغات Excel", icExcelTitle: "تنزيل كل البلاغات بكل تفاصيلها في ملف Excel", icByWarehouse: "المشاكل في كل مخزن", icByWarehouseSub: "عدد البلاغات والقطع وكل سبب",
+    pkByHour: "البيك كل ساعة", pkByHourSub: "القطع اللي اتلقطت كل ساعة في المخازن والأنواع والساعات المختارة", pkByHourPickers: "البيكرز", pkByHourUnits: "القطع", pkByHourTarget: "التارجت", pkByHourRate: "التحقيق", pkByHourPerPicker: "قطع / بيكر",
     icByHour: "المشاكل كل ساعة", icByHourSub: "البلاغات حسب ساعة التبليغ", icByType: "المشاكل حسب نوع البيك", icTopLocations: "أكتر اللوكيشنات", icTopSkus: "أكتر المنتجات",
     icTopPickers: "أكتر البيكرز في البلاغات", icTopSub: "أعلى 10 في القطع المتخطاة", icReports: "بلاغات", icReportsSub: "عدد مرات التبليغ", icUnits: "قطع متخطاة",
     icOfPicked: "من القطع (متلقط + متخطى)", icOfUnits: "من القطع المتخطاة", icPickers: "بيكرز بلّغوا", icPickersSub: "عدد البيكرز اللي عملوا بلاغات", icNone: "مفيش بلاغات في الفترة دي.",
@@ -308,6 +309,7 @@ const messages = {
     icTitle: "Picking incidents (Incident Reported)", icSubtitle: "Reports pickers raised in Minutes Central, with the warehouse, picking type and time filters above",
     icHourReport: "Hour incidents", icHourReportTitle: "Download every incident in the last finished hour", icDayReport: "Day incidents", icDayReportTitle: "Download the incident summary for the day",
     icExcel: "Incidents Excel", icExcelTitle: "Download every incident with all its details as an Excel file", icByWarehouse: "Incidents by warehouse", icByWarehouseSub: "Reports, units and each reason",
+    pkByHour: "Picking by hour", pkByHourSub: "Units picked each hour in the chosen warehouses, types and hours", pkByHourPickers: "Pickers", pkByHourUnits: "Picked units", pkByHourTarget: "Target", pkByHourRate: "Achieved %", pkByHourPerPicker: "Units / picker",
     icByHour: "Incidents by hour", icByHourSub: "Reports by the hour they were raised", icByType: "Incidents by picking type", icTopLocations: "Top locations", icTopSkus: "Top products",
     icTopPickers: "Pickers with most reports", icTopSub: "Top 10 by skipped units", icReports: "Reports", icReportsSub: "times an incident was raised", icUnits: "Skipped units",
     icOfPicked: "of units (picked + skipped)", icOfUnits: "of skipped units", icPickers: "Pickers reporting", icPickersSub: "pickers who raised a report", icNone: "No incidents in this period.",
@@ -3213,6 +3215,7 @@ function renderPickersPage(data, { animate = true } = {}) {
   $("#pickerTable").innerHTML = `${head}<tbody>${body || `<tr><td colspan="${10 + hours.length}" class="empty-state">${t(inScope.length ? "pkNoMatch" : "pkNoData")}</td></tr>`}</tbody>`;
   $("#pickerCount").textContent = `${list.length} ${t("pkOf")} ${inScope.length} ${t("pkShowing")}`;
   $("#pickersUpdated").textContent = data.siteUpdatedAt || data.date || "—";
+  renderPickingHours(data);
   renderIncidents(data);
 }
 
@@ -3262,6 +3265,41 @@ function incidentTotals(items) {
 function topReason(group) {
   const [reason] = [...group.reasons.entries()].sort((left, right) => right[1] - left[1])[0] || [];
   return reason ? reasonLabel(reason) : "—";
+}
+
+// Picking by hour, laid out like the incidents table: pickers, units, the rolled target, and units per picking type.
+function renderPickingHours(data) {
+  const keys = selectedKeys();
+  const types = pickerFilter.types;
+  const inHours = (hour) => (pickerFilter.from === null || hour >= pickerFilter.from) && (pickerFilter.to === null || hour <= pickerFilter.to);
+  const rows = (liveJobs?.rows || []).filter((row) => (!keys || keys.includes(warehouseKey(row.warehouse))) && (!types || types.includes(row.type)) && inHours(row.hour));
+  const productivity = pickerProductivity(data, { allHours: true });
+  const targetAt = (hour) => productivity.warehouses.filter((warehouse) => !keys || keys.includes(warehouse.key)).reduce((sum, warehouse) => sum + (warehouse.targets.get(hour) || 0), 0);
+  const groups = new Map();
+  const blank = () => ({ users: new Set(), units: 0, types: new Map() });
+  const total = blank();
+  rows.forEach((row) => {
+    if (!groups.has(row.hour)) groups.set(row.hour, blank());
+    [groups.get(row.hour), total].forEach((group) => {
+      group.users.add(row.user);
+      group.units += row.picked;
+      group.types.set(row.type, (group.types.get(row.type) || 0) + row.picked);
+    });
+  });
+  const hours = [...groups.keys()].sort((left, right) => left - right);
+  const typeList = PICKING_TYPES.filter(([type]) => !types || types.includes(type));
+  // The total holds the shown hours to the plan itself (the hourly base, without the shortfall each hour carries on),
+  // and gives units per picker as the average over picker-hours.
+  const base = productivity.warehouses.filter((warehouse) => !keys || keys.includes(warehouse.key)).reduce((sum, warehouse) => sum + (warehouse.target || 0), 0);
+  const totalTarget = base * hours.filter((hour) => hour >= PLAN_START_HOUR && hour < PLAN_END_HOUR).length;
+  const pickerHours = hours.reduce((sum, hour) => sum + groups.get(hour).users.size, 0);
+  const openHour = hours.length > 1 && productivity.isOpen(hours[hours.length - 1]) ? hours[hours.length - 1] : null;
+  const rate = (units, target, open) => (open ? t("hourOpen") : target ? `${Math.round((units / target) * 100)}%` : "—");
+  const cells = (group, target, open = false, perPicker = group.users.size) => `<td>${formatNumber(group.users.size)}</td><td><b>${formatNumber(Math.round(group.units))}</b></td><td>${target ? formatNumber(Math.round(target)) : "—"}</td><td>${rate(group.units, target, open)}</td>${typeList.map(([type]) => `<td>${formatNumber(Math.round(group.types.get(type) || 0))}</td>`).join("")}<td>${perPicker ? formatNumber(Math.round(group.units / perPicker)) : "—"}</td>`;
+  const head = `<th>${t("time")}</th><th>${t("pkByHourPickers")}</th><th>${t("pkByHourUnits")}</th><th>${t("pkByHourTarget")}</th><th>${t("pkByHourRate")}</th>${typeList.map(([type]) => `<th>${escapeHtml(PICKING_TYPE_SHORT[type])}</th>`).join("")}<th>${t("pkByHourPerPicker")}</th>`;
+  $("#pickingHours").innerHTML = hours.length
+    ? `<table class="picker-summary"><thead><tr>${head}</tr></thead><tbody>${hours.map((hour) => `<tr><td class="warehouse-name">${formatHour(hour)}</td>${cells(groups.get(hour), targetAt(hour), hour === openHour)}</tr>`).join("")}</tbody>${hours.length > 1 ? `<tfoot><tr><td class="warehouse-name">${escapeHtml(t("overallTotal"))}</td>${cells(total, totalTarget, false, pickerHours)}</tr></tfoot>` : ""}</table>`
+    : `<div class="empty-state">${t("pkNoData")}</div>`;
 }
 
 function renderIncidents(data) {
