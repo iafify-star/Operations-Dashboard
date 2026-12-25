@@ -508,7 +508,14 @@ let liveData = null;
 let liveJobs = null;
 let carryRows = [];
 let liveNow = [];
-const liveFilter = { warehouse: "all", state: "all", search: "" };
+// warehouses: null for every warehouse, or the list of chosen keys (ID01, ID02…).
+const liveFilter = { warehouses: null, state: "all", search: "" };
+try {
+  const saved = JSON.parse(localStorage.getItem("liveWarehouses"));
+  if (Array.isArray(saved) && saved.length) liveFilter.warehouses = saved.map(String);
+} catch (error) {
+  // Nothing usable saved: start with every warehouse.
+}
 let carryWarehouse = "all";
 let liveIncidents = null;
 let liveHistory = [];
@@ -3471,6 +3478,20 @@ function idlePickers() {
 
 // The follow-up page: every picker as of the last update, on a job or without one, and for how long.
 // Its filters are its own. Idle come first and longest first, as they need someone to act; then the open jobs.
+let liveWarehouseKeys = [];
+// True after "All" is unticked: every box is empty and the next tick starts a fresh choice.
+let liveMenuCleared = false;
+
+function liveWarehousesLabel() {
+  return liveFilter.warehouses ? liveFilter.warehouses.join(", ") : t("pkAllWarehouses");
+}
+
+function renderLiveWarehouses(counts) {
+  const ticked = (key) => !liveMenuCleared && (!liveFilter.warehouses || liveFilter.warehouses.includes(key));
+  $("#liveWarehouseLabel").textContent = liveWarehousesLabel();
+  $("#liveWarehouseMenu").innerHTML = `<label class="wh-option wh-option-all"><input type="checkbox" data-live-key="all"${!liveFilter.warehouses && !liveMenuCleared ? " checked" : ""}><span>${escapeHtml(t("pkAllWarehouses"))}</span></label>${liveWarehouseKeys.map((key) => `<label class="wh-option"><input type="checkbox" data-live-key="${escapeHtml(key)}"${ticked(key) ? " checked" : ""}><span>${escapeHtml(key)}</span><small>${formatNumber(counts.get(key) || 0)}</small></label>`).join("")}`;
+}
+
 // The live table's rows as last drawn, with its filters, for the Excel file.
 let liveExport = [];
 
@@ -3481,7 +3502,7 @@ async function exportLiveExcel() {
   // A sync can redraw the page while the Excel library loads, so the rows are taken now.
   const list = liveExport;
   const updated = followUpTime() || "";
-  const filters = [$("#liveWarehouse"), $("#liveState")].map((select) => select.selectedOptions[0]?.textContent || "");
+  const filters = [liveWarehousesLabel(), $("#liveState").selectedOptions[0]?.textContent || ""];
   const search = liveFilter.search.trim();
   button.disabled = true;
   button.classList.add("is-loading");
@@ -3525,12 +3546,14 @@ function renderLivePage(data) {
     ...idlePickers().map((row) => ({ ...row, state: row.minutes > IDLE_GONE_MINUTES ? "gone" : "idle", since: row.closed, limit: IDLE_ALERT_MINUTES })),
     ...openJobTimes().map((row) => ({ ...row, state: "job", since: row.created, limit: JOB_ALERT_MINUTES })),
   ].map((row) => ({ ...row, name: names.get(row.user) || row.user, shift: shifts.get(row.user) || "—", late: row.state !== "gone" && row.minutes >= row.limit }));
-  const keys = [...new Set(everyone.map((row) => row.key))].filter(Boolean).sort();
-  if (liveFilter.warehouse !== "all" && !keys.includes(liveFilter.warehouse)) liveFilter.warehouse = "all";
-  fillSelect($("#liveWarehouse"), [["all", t("pkAllWarehouses")], ...keys.map((key) => [key, key])], liveFilter.warehouse);
+  // A chosen warehouse stays chosen and listed while nobody is in it.
+  liveWarehouseKeys = [...new Set([...everyone.map((row) => row.key), ...offeredCodes.map(warehouseKey), ...(liveFilter.warehouses || [])])].filter(Boolean).sort();
+  const counts = new Map();
+  everyone.filter((row) => row.state !== "gone").forEach((row) => counts.set(row.key, (counts.get(row.key) || 0) + 1));
+  renderLiveWarehouses(counts);
   fillSelect($("#liveState"), [["all", t("lvAll")], ["late", t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)], ["idle", t("ojIdle")], ["job", t("ojOnJob")], ["long", t("lvLongJob")], ["gone", t("lvGone")]], liveFilter.state);
   const search = liveFilter.search.trim().toLowerCase();
-  const scope = everyone.filter((row) => (liveFilter.warehouse === "all" || row.key === liveFilter.warehouse) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
+  const scope = everyone.filter((row) => (!liveFilter.warehouses || liveFilter.warehouses.includes(row.key)) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
   const matches = {
     all: (row) => row.state !== "gone", idle: (row) => row.state === "idle", job: (row) => row.state === "job", gone: (row) => row.state === "gone",
     late: (row) => row.state === "idle" && row.late, long: (row) => row.state === "job" && row.late,
@@ -4041,12 +4064,14 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest("#warehousePicker")) setWarehouseMenu(false);
   if (!event.target.closest("#typePicker")) setTypeMenu(false);
   if (!event.target.closest("#planWarehousePicker")) setPlanWarehouseMenu(false);
+  if (event.target.isConnected && !event.target.closest("#liveWarehousePicker")) setLiveWarehouseMenu(false);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   setWarehouseMenu(false);
   setTypeMenu(false);
   setPlanWarehouseMenu(false);
+  setLiveWarehouseMenu(false);
 });
 // Ticking every type, or "All", clears the filter; the last ticked type cannot be unticked.
 $("#typeMenu").addEventListener("change", (event) => {
@@ -4180,7 +4205,38 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   planFilter.warehouses = chosen.size && chosen.size < keys.length ? keys.filter((key) => chosen.has(key)) : null;
   renderPlanPage(dashboardData);
 });
-[["#liveWarehouse", "warehouse", "change"], ["#liveState", "state", "change"], ["#liveSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
+function setLiveWarehouseMenu(open) {
+  if (!open && liveMenuCleared) {
+    liveMenuCleared = false;
+    if (dashboardData) renderLivePage(dashboardData);
+  }
+  $("#liveWarehouseMenu").hidden = !open;
+  $("#liveWarehouseButton").setAttribute("aria-expanded", String(open));
+}
+$("#liveWarehouseButton").addEventListener("click", () => setLiveWarehouseMenu($("#liveWarehouseMenu").hidden));
+$("#liveWarehouseMenu").addEventListener("change", (event) => {
+  const box = event.target.closest("[data-live-key]");
+  if (!box || !dashboardData) return;
+  const key = box.dataset.liveKey;
+  if (key === "all") {
+    liveMenuCleared = !box.checked;
+    liveFilter.warehouses = null;
+  } else {
+    const chosen = new Set(liveMenuCleared ? [] : liveFilter.warehouses || liveWarehouseKeys);
+    liveMenuCleared = false;
+    if (box.checked) chosen.add(key);
+    else if (chosen.size > 1) chosen.delete(key);
+    liveFilter.warehouses = chosen.size < liveWarehouseKeys.length ? liveWarehouseKeys.filter((item) => chosen.has(item)) : null;
+  }
+  try {
+    localStorage.setItem("liveWarehouses", JSON.stringify(liveFilter.warehouses));
+  } catch (error) {
+    // Storage can be blocked; the choice then lasts until the page closes.
+  }
+  renderLivePage(dashboardData);
+  $(`#liveWarehouseMenu [data-live-key="${key}"]`)?.focus();
+});
+[["#liveState", "state", "change"], ["#liveSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
   liveFilter[field] = event.target.value;
   if (dashboardData) renderLivePage(dashboardData);
 }));

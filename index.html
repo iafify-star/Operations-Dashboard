@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=66">
-    <script src="app.js?v=89" defer></script>
+    <link rel="stylesheet" href="styles.css?v=67">
+    <script src="app.js?v=90" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -346,7 +346,10 @@
             </div>
             <div class="connection-banner" id="liveStale" role="status" hidden></div>
             <div class="filter-controls plan-filters">
-              <label><span data-i18n="warehouse">Warehouse</span><select id="liveWarehouse"></select></label>
+              <div class="wh-picker" id="liveWarehousePicker">
+                <button class="wh-button" id="liveWarehouseButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="liveWarehouseMenu"><span class="wh-group" data-i18n="warehouse">Warehouse</span><span class="wh-divider" aria-hidden="true">|</span><span class="wh-list" id="liveWarehouseLabel"></span><span class="summary-chevron" aria-hidden="true">⌄</span></button>
+                <div class="wh-menu" id="liveWarehouseMenu" hidden></div>
+              </div>
               <label><span data-i18n="statusCol">Status</span><select id="liveState"></select></label>
               <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
             </div>
