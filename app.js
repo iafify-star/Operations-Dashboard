@@ -52,7 +52,7 @@ const messages = {
     pkTimeFilter: "فلتر الوقت",
     plZoneTotalsTitle: "الزونات: كام لوكيشن وكام قطعة فاضلة", plZoneTotalsSubtitle: "كل زون فيه كام لوكيشن لسه فيه كمية، ومجموع الفاضل، مترتب من الأكبر",
     plZoneLocations: "لوكيشنات فيها كمية", plLiveLeft: "الفاضل دلوقتي (لايف)", plBiggestCol: "أكبر لوكيشن", plBiggestQty: "فاضل في أكبر لوكيشن",
-    navLive: "متابعة البيكرز", lvEyebrow: "متابعة", lvStale: "الأرقام دي بقالها {time}. افتح Minutes Central ودوس البوك مارك وسيب الصفحة مفتوحة.", lvMain: "مين", lvAccent: "شغال دلوقتي", lvIntro: "كل بيكر وقت آخر تحديث.", lvAll: "كل اللي في الشيفت", lvLongJob: "جوب ساعة+", lvGone: "من غير جوب 3 ساعات+", lvLongest: "الأطول {time}", lvLateSub: "محتاجين متابعة", lvLongSub: "ممكن محتاج مساعدة", lvToday: "بيك النهارده", lvTable: "البيكرز دلوقتي", lvTableSub: "الواقف الأول", lvGoneNote: "{count} بيكر من غير جوب أكتر من 3 ساعات.", lvOldNote: "آخر تحديث من البوك مارك القديم.",
+    navLive: "متابعة البيكرز", lvEyebrow: "متابعة", lvWriting: "في تحديث بيتسجل دلوقتي، البيكرز هيظهروا خلال دقيقة.", lvStale: "الأرقام دي بقالها {time}. افتح Minutes Central ودوس البوك مارك وسيب الصفحة مفتوحة.", lvMain: "مين", lvAccent: "شغال دلوقتي", lvIntro: "كل بيكر وقت آخر تحديث.", lvAll: "كل اللي في الشيفت", lvLongJob: "جوب ساعة+", lvGone: "من غير جوب 3 ساعات+", lvLongest: "الأطول {time}", lvLateSub: "محتاجين متابعة", lvLongSub: "ممكن محتاج مساعدة", lvToday: "بيك النهارده", lvTable: "البيكرز دلوقتي", lvTableSub: "الواقف الأول", lvGoneNote: "{count} بيكر من غير جوب أكتر من 3 ساعات.", lvOldNote: "آخر تحديث من البوك مارك القديم.",
     navCarry: "شغل امبارح", cyEyebrow: "مرحّل", cyMain: "شغل", cyAccent: "امبارح", cyIntro: "اللي فضل من خطة امبارح، واتبك منه كام النهارده، ولسه فاضل كام.", cyStart: "فاضل من امبارح", cyStartSub: "من خطة {plan} قطعة", cyDone: "اتبك منه النهارده", cyDoneSub: "{pct} من اللي كان فاضل", cyLeft: "لسه فاضل", cyLeftSub: "غير {oos} قطعة OOS", cyAll: "إجمالي بيك النهارده", cyAllSub: "{today} من خطة النهارده + {carry} من امبارح", cyZones: "شغل امبارح بالزون", cyZonesSub: "خطة {day}، الأكبر الأول", cyPicked: "اتبك النهارده", cyRate: "النسبة", cyHours: "شغل امبارح بالساعة", cyHoursSub: "اتبك كام من خطة امبارح كل ساعة", cyNoSync: "لسه مفيش أرقام لشغل امبارح النهارده.", cyNoZones: "مفيش حاجة فضلت من امبارح.", cyNoHours: "لسه ما اتبكش حاجة من شغل امبارح.", cyNote: "جوبات الباتش مالهاش يوم خطة على الموقع، فمش محسوبة هنا.",
     navPlan: "خطة البيك", plEyebrow: "خطة التجهيز", plHeadingMain: "خطة", plHeadingAccent: "البيك", plIntro: "اللوكيشنات اللي فيها أكبر كمية لسه ما اتلقطتش، ابدأ بيها عشان تخلص البيك بدري.",
     plUpdated: "آخر تحديث للوكيشنات", plExcel: "الخطة Excel", plExcelTitle: "تنزيل الخطة في ملف Excel", plLimit: "العدد", plAll: "الكل", plSearch: "ابحث بالزون أو اللوكيشن…",
@@ -300,7 +300,7 @@ const messages = {
     pkTimeFilter: "Time filter",
     plZoneTotalsTitle: "Zones: locations and units left", plZoneTotalsSubtitle: "How many locations in each zone still hold units, and how many units, largest first",
     plZoneLocations: "Locations with units", plLiveLeft: "Left now (live)", plBiggestCol: "Biggest location", plBiggestQty: "Left in biggest location",
-    navLive: "Live follow-up", lvEyebrow: "Live follow-up", lvStale: "These numbers are {time} old. Open Minutes Central, press the bookmark and keep that page open.", lvMain: "Who is", lvAccent: "working now", lvIntro: "Every picker at the last site update: on a job or idle, and for how long.", lvAll: "Everyone on shift", lvLongJob: "On one job 1h+", lvGone: "No job for 3h+", lvLongest: "longest {time}", lvLateSub: "no job open, need a follow-up", lvLongSub: "may need help or a check", lvToday: "Picked today", lvTable: "Pickers now", lvTableSub: "Idle first, longest first, then pickers on a job", lvGoneNote: "{count} pickers have had no job for over 3 hours and are left out as finished; pick \"No job for 3h+\" to see them.", lvOldNote: "The last update came from the old bookmark: pickers with nothing picked yet are missing, and those on yesterday's work can look idle.",
+    navLive: "Live follow-up", lvEyebrow: "Live follow-up", lvWriting: "An update is being saved right now. The pickers will show within a minute.", lvStale: "These numbers are {time} old. Open Minutes Central, press the bookmark and keep that page open.", lvMain: "Who is", lvAccent: "working now", lvIntro: "Every picker at the last site update: on a job or idle, and for how long.", lvAll: "Everyone on shift", lvLongJob: "On one job 1h+", lvGone: "No job for 3h+", lvLongest: "longest {time}", lvLateSub: "no job open, need a follow-up", lvLongSub: "may need help or a check", lvToday: "Picked today", lvTable: "Pickers now", lvTableSub: "Idle first, longest first, then pickers on a job", lvGoneNote: "{count} pickers have had no job for over 3 hours and are left out as finished; pick \"No job for 3h+\" to see them.", lvOldNote: "The last update came from the old bookmark: pickers with nothing picked yet are missing, and those on yesterday's work can look idle.",
     navCarry: "Yesterday's work", cyEyebrow: "Carried over", cyMain: "Yesterday's", cyAccent: "work", cyIntro: "What was left of yesterday's plan, how much of it was picked today, and what is still open.", cyStart: "Left from yesterday", cyStartSub: "of a {plan} unit plan", cyDone: "Picked today from it", cyDoneSub: "{pct} of what was left", cyLeft: "Still to pick", cyLeftSub: "{oos} more are out of stock", cyAll: "Total picked today", cyAllSub: "{today} from today's plan + {carry} from yesterday's", cyZones: "Yesterday's work by zone", cyZonesSub: "Plan of {day}, picked today and still left, biggest left first", cyPicked: "Picked today", cyRate: "Done", cyHours: "Yesterday's work picked by hour", cyHoursSub: "Units of yesterday's plan picked in each hour of today", cyNoSync: "No numbers for yesterday's work yet today. They come with the updated bookmark on Minutes Central.", cyNoZones: "Nothing was left of yesterday's plan.", cyNoHours: "Nothing from yesterday's plan has been picked today yet.", cyNote: "Batch jobs carry no plan day on the site, so batch units of yesterday picked today are not counted here.",
     navPlan: "Picking plan", plEyebrow: "Picking plan", plHeadingMain: "Picking", plHeadingAccent: "plan", plIntro: "The locations holding the most units still to pick; start with them to finish picking early.",
     plUpdated: "Locations updated", plExcel: "Plan Excel", plExcelTitle: "Download the plan as an Excel file", plLimit: "Show", plAll: "All", plSearch: "Search zone or location…",
@@ -620,8 +620,11 @@ function parseLiveNow(rows, dayKey) {
     user: text(row, "picker").toLowerCase().split("@")[0], key: warehouseKey(text(row, "warehouse")), zone: text(row, "zone"), type: text(row, "picking_type"),
     carried: text(row, "plan_day") !== dayKey, state: text(row, "state"), created: text(row, "since"), picked: parseNumber(text(row, "picked")), today: parseNumber(text(row, "picked_today")), updated: text(row, "updated_at"),
   }));
-  // The older bookmark does not send this tab; once it has synced after it, the tab is behind and is not used.
-  return liveData && list.length && list[0].updated >= liveData.updated.slice(11, 16) ? list : [];
+  // A sync writes the cards first and this tab some seconds later, so it may trail them by one round. Further behind
+  // than that, the last sync came from the older bookmark, which does not send this tab, and it is not used.
+  if (!liveData || !list.length) return [];
+  const behind = stampMinutes(liveData.updated) - stampMinutes(`${liveData.updated.slice(0, 10)} ${list[0].updated}`);
+  return behind <= 12 ? list : [];
 }
 
 function parseCarry(rows, dayKey) {
@@ -682,6 +685,11 @@ function parseOpenJobs(rows, header, today) {
   return [...jobs.values()].filter((job) => job.today);
 }
 
+// The time the follow-up rows were true: their own when they are in use, otherwise the cards' time.
+function followUpTime() {
+  return liveData && liveNow.length ? `${liveData.updated.slice(0, 10)} ${liveNow[0].updated}` : liveData?.updated;
+}
+
 const stampMinutes = (text) => {
   const parts = String(text || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
   return parts ? Date.UTC(parts[1], parts[2] - 1, parts[3], parts[4], parts[5]) / 60000 : null;
@@ -694,7 +702,7 @@ function formatDuration(minutes) {
 // Open jobs with how long each has run, counted to the last site update: a job may have closed since, so not to now.
 // The job's zone is where the picker picked that type in the latest synced hour; it can be more than one.
 function openJobTimes() {
-  const asOf = stampMinutes(liveData?.updated);
+  const asOf = stampMinutes(followUpTime());
   if (asOf === null) return [];
   if (liveNow.length) return liveNow.filter((row) => row.state === "job" && stampMinutes(row.created) !== null)
     .map((row) => ({ ...row, minutes: Math.max(0, asOf - stampMinutes(row.created)), zones: row.zone ? [row.zone] : [] })).sort((left, right) => right.minutes - left.minutes);
@@ -3380,7 +3388,7 @@ const IDLE_ALERT_MINUTES = 15;
 const JOB_ALERT_MINUTES = 60;
 const IDLE_GONE_MINUTES = 180;
 function idlePickers() {
-  const asOf = stampMinutes(liveData?.updated);
+  const asOf = stampMinutes(followUpTime());
   if (asOf === null) return [];
   let list;
   if (liveNow.length) list = liveNow.filter((row) => row.state === "idle").map((row) => ({ ...row, closed: row.created }));
@@ -3411,10 +3419,10 @@ function renderLivePage(data) {
     late: (row) => row.state === "idle" && row.late, long: (row) => row.state === "job" && row.late,
   };
   const people = (state) => new Set(scope.filter(matches[state]).map((row) => row.user)).size;
-  $("#liveUpdated").textContent = liveData?.updated.slice(11, 16) || "—";
+  $("#liveUpdated").textContent = followUpTime()?.slice(11, 16) || "—";
   // The bookmark repeats every five minutes; past ten the times shown no longer hold.
   const cairoNow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" }).format(new Date());
-  const age = liveData ? stampMinutes(cairoNow) - stampMinutes(liveData.updated) : 0;
+  const age = liveData ? stampMinutes(cairoNow) - stampMinutes(followUpTime()) : 0;
   $("#liveStale").hidden = age <= 10;
   $("#liveStale").textContent = age > 10 ? t("lvStale").replace("{time}", formatDuration(age)) : "";
   const worst = scope.find(matches.idle);
@@ -3432,10 +3440,10 @@ function renderLivePage(data) {
     const status = { job: "ojOnJob", idle: "ojIdle", gone: "lvGone" }[row.state];
     return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(t(status))}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(zone || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
   }).join("");
-  $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty-state">${t(everyone.length ? "pkNoMatch" : "ojNoSync")}</td></tr>`}</tbody>`;
+  $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty-state">${t(everyone.length ? "pkNoMatch" : liveData ? "lvWriting" : "ojNoSync")}</td></tr>`}</tbody>`;
   const notes = [];
   if (people("gone")) notes.push(t("lvGoneNote").replace("{count}", formatNumber(people("gone"))));
-  if (liveData && !liveNow.length) notes.push(t("lvOldNote"));
+  if (liveData && everyone.length && !liveNow.length) notes.push(t("lvOldNote"));
   $("#liveNote").textContent = notes.join(" ");
 }
 
@@ -3755,8 +3763,15 @@ async function loadDashboard() {
   button.disabled = true;
   try {
     const request = (url) => fetch(`${url}&_=${Date.now()}`, { cache: "no-store", headers: { Accept: "text/csv" } });
+    // Google can refuse a tab for a moment while a sync is writing the sheet, so a failed one is asked for once more.
+    const requestTab = async (url) => {
+      const reply = await request(url).catch(() => null);
+      if (reply?.ok) return reply;
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      return request(url).catch(() => null);
+    };
     // The site's own cards live in a separate tab; the page still works from the dashboard tab if they fail to load.
-    const [response, liveResponse, jobsResponse, incidentsResponse, historyResponse, locationsResponse, zonesResponse, pickerZonesResponse, staffResponse, carryResponse, nowResponse] = await Promise.all([request(SHEET_URL), ...[LIVE_URL, LIVE_JOBS_URL, LIVE_INCIDENTS_URL, LIVE_HISTORY_URL, PLAN_LOCATIONS_URL, LIVE_PLAN_ZONES_URL, LIVE_PICKER_ZONES_URL, STAFF_URL, LIVE_CARRY_URL, LIVE_NOW_URL].map((url) => request(url).catch(() => null))]);
+    const [response, liveResponse, jobsResponse, incidentsResponse, historyResponse, locationsResponse, zonesResponse, pickerZonesResponse, staffResponse, carryResponse, nowResponse] = await Promise.all([request(SHEET_URL), ...[LIVE_URL, LIVE_JOBS_URL, LIVE_INCIDENTS_URL, LIVE_HISTORY_URL, PLAN_LOCATIONS_URL, LIVE_PLAN_ZONES_URL, LIVE_PICKER_ZONES_URL, STAFF_URL, LIVE_CARRY_URL, LIVE_NOW_URL].map(requestTab)]);
     if (!response.ok) throw new Error(`${t("requestFailed")} (${response.status}).`);
     const csv = await response.text();
     if (!csv.trim() || csv.includes("<!DOCTYPE html")) throw new Error(t("invalidCsv"));
@@ -3767,7 +3782,9 @@ async function loadDashboard() {
     // The Live tab keeps its last numbers; on a day nothing has synced yet they belong to an earlier day, so they are not shown.
     if (liveData && data.date && !liveData.updated.startsWith(data.date)) liveData = null;
     const jobsCsv = jobsResponse?.ok ? await jobsResponse.text().catch(() => "") : "";
-    liveJobs = jobsCsv && !jobsCsv.includes("<!DOCTYPE html") ? parseLiveJobs(parseCsv(jobsCsv)) : null;
+    // If the jobs still could not be read, today's last good ones stay on screen instead of an empty page.
+    const jobsBefore = liveJobs?.today === (data.date || "").replace(/-/g, "") ? liveJobs : null;
+    liveJobs = (jobsCsv && !jobsCsv.includes("<!DOCTYPE html") ? parseLiveJobs(parseCsv(jobsCsv)) : null) || jobsBefore;
     const incidentsCsv = incidentsResponse?.ok ? await incidentsResponse.text().catch(() => "") : "";
     liveIncidents = incidentsCsv && !incidentsCsv.includes("<!DOCTYPE html") ? parseIncidents(parseCsv(incidentsCsv), liveJobs?.today || (data.date || "").replace(/-/g, "")) : null;
     const historyCsv = historyResponse?.ok ? await historyResponse.text().catch(() => "") : "";
@@ -3780,7 +3797,7 @@ async function loadDashboard() {
     const pickerZoneRows = await csvOf(pickerZonesResponse);
     pickerZones = pickerZoneRows ? parsePickerZones(pickerZoneRows, liveJobs?.today || (data.date || "").replace(/-/g, "")) : new Map();
     const nowCsv = await csvOf(nowResponse);
-    liveNow = nowCsv ? parseLiveNow(nowCsv, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
+    if (nowCsv || !liveData) liveNow = nowCsv ? parseLiveNow(nowCsv, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
     const carryCsv = await csvOf(carryResponse);
     carryRows = carryCsv ? parseCarry(carryCsv, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
     const staffRows = await csvOf(staffResponse);
