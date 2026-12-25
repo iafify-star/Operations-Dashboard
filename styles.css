@@ -904,6 +904,9 @@ html[data-theme="light"] .live-pill { background: #e2f6e9; color: #1c7a3e; }
 body.view-plan .page-wrap > .plan-page { display: block; }
 body.view-plan .page-wrap > .pickers-page { display: none; }
 body.view-plan .page-wrap > .carry-page { display: none; }
+body.view-plan .page-wrap > .live-page { display: none; }
+body.view-live .page-wrap > .pickers-page { display: none; }
+body.view-live .page-wrap > .live-page { display: block; }
 body.view-carry .page-wrap > .pickers-page { display: none; }
 body.view-carry .page-wrap > .carry-page { display: block; }
 .plan-filters { margin: 4px 0 16px; }

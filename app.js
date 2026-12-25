@@ -52,6 +52,7 @@ const messages = {
     pkTimeFilter: "فلتر الوقت",
     plZoneTotalsTitle: "الزونات: كام لوكيشن وكام قطعة فاضلة", plZoneTotalsSubtitle: "كل زون فيه كام لوكيشن لسه فيه كمية، ومجموع الفاضل، مترتب من الأكبر",
     plZoneLocations: "لوكيشنات فيها كمية", plLiveLeft: "الفاضل دلوقتي (لايف)", plBiggestCol: "أكبر لوكيشن", plBiggestQty: "فاضل في أكبر لوكيشن",
+    navLive: "متابعة البيكرز", lvEyebrow: "متابعة", lvStale: "الأرقام دي بقالها {time}. افتح Minutes Central ودوس البوك مارك وسيب الصفحة مفتوحة.", lvMain: "مين", lvAccent: "شغال دلوقتي", lvIntro: "كل بيكر وقت آخر تحديث.", lvAll: "كل اللي في الشيفت", lvLongJob: "جوب ساعة+", lvGone: "من غير جوب 3 ساعات+", lvLongest: "الأطول {time}", lvLateSub: "محتاجين متابعة", lvLongSub: "ممكن محتاج مساعدة", lvToday: "بيك النهارده", lvTable: "البيكرز دلوقتي", lvTableSub: "الواقف الأول", lvGoneNote: "{count} بيكر من غير جوب أكتر من 3 ساعات.", lvOldNote: "آخر تحديث من البوك مارك القديم.",
     navCarry: "شغل امبارح", cyEyebrow: "مرحّل", cyMain: "شغل", cyAccent: "امبارح", cyIntro: "اللي فضل من خطة امبارح، واتبك منه كام النهارده، ولسه فاضل كام.", cyStart: "فاضل من امبارح", cyStartSub: "من خطة {plan} قطعة", cyDone: "اتبك منه النهارده", cyDoneSub: "{pct} من اللي كان فاضل", cyLeft: "لسه فاضل", cyLeftSub: "غير {oos} قطعة OOS", cyAll: "إجمالي بيك النهارده", cyAllSub: "{today} من خطة النهارده + {carry} من امبارح", cyZones: "شغل امبارح بالزون", cyZonesSub: "خطة {day}، الأكبر الأول", cyPicked: "اتبك النهارده", cyRate: "النسبة", cyHours: "شغل امبارح بالساعة", cyHoursSub: "اتبك كام من خطة امبارح كل ساعة", cyNoSync: "لسه مفيش أرقام لشغل امبارح النهارده.", cyNoZones: "مفيش حاجة فضلت من امبارح.", cyNoHours: "لسه ما اتبكش حاجة من شغل امبارح.", cyNote: "جوبات الباتش مالهاش يوم خطة على الموقع، فمش محسوبة هنا.",
     navPlan: "خطة البيك", plEyebrow: "خطة التجهيز", plHeadingMain: "خطة", plHeadingAccent: "البيك", plIntro: "اللوكيشنات اللي فيها أكبر كمية لسه ما اتلقطتش، ابدأ بيها عشان تخلص البيك بدري.",
     plUpdated: "آخر تحديث للوكيشنات", plExcel: "الخطة Excel", plExcelTitle: "تنزيل الخطة في ملف Excel", plLimit: "العدد", plAll: "الكل", plSearch: "ابحث بالزون أو اللوكيشن…",
@@ -299,6 +300,7 @@ const messages = {
     pkTimeFilter: "Time filter",
     plZoneTotalsTitle: "Zones: locations and units left", plZoneTotalsSubtitle: "How many locations in each zone still hold units, and how many units, largest first",
     plZoneLocations: "Locations with units", plLiveLeft: "Left now (live)", plBiggestCol: "Biggest location", plBiggestQty: "Left in biggest location",
+    navLive: "Live follow-up", lvEyebrow: "Live follow-up", lvStale: "These numbers are {time} old. Open Minutes Central, press the bookmark and keep that page open.", lvMain: "Who is", lvAccent: "working now", lvIntro: "Every picker at the last site update: on a job or idle, and for how long.", lvAll: "Everyone on shift", lvLongJob: "On one job 1h+", lvGone: "No job for 3h+", lvLongest: "longest {time}", lvLateSub: "no job open, need a follow-up", lvLongSub: "may need help or a check", lvToday: "Picked today", lvTable: "Pickers now", lvTableSub: "Idle first, longest first, then pickers on a job", lvGoneNote: "{count} pickers have had no job for over 3 hours and are left out as finished; pick \"No job for 3h+\" to see them.", lvOldNote: "The last update came from the old bookmark: pickers with nothing picked yet are missing, and those on yesterday's work can look idle.",
     navCarry: "Yesterday's work", cyEyebrow: "Carried over", cyMain: "Yesterday's", cyAccent: "work", cyIntro: "What was left of yesterday's plan, how much of it was picked today, and what is still open.", cyStart: "Left from yesterday", cyStartSub: "of a {plan} unit plan", cyDone: "Picked today from it", cyDoneSub: "{pct} of what was left", cyLeft: "Still to pick", cyLeftSub: "{oos} more are out of stock", cyAll: "Total picked today", cyAllSub: "{today} from today's plan + {carry} from yesterday's", cyZones: "Yesterday's work by zone", cyZonesSub: "Plan of {day}, picked today and still left, biggest left first", cyPicked: "Picked today", cyRate: "Done", cyHours: "Yesterday's work picked by hour", cyHoursSub: "Units of yesterday's plan picked in each hour of today", cyNoSync: "No numbers for yesterday's work yet today. They come with the updated bookmark on Minutes Central.", cyNoZones: "Nothing was left of yesterday's plan.", cyNoHours: "Nothing from yesterday's plan has been picked today yet.", cyNote: "Batch jobs carry no plan day on the site, so batch units of yesterday picked today are not counted here.",
     navPlan: "Picking plan", plEyebrow: "Picking plan", plHeadingMain: "Picking", plHeadingAccent: "plan", plIntro: "The locations holding the most units still to pick; start with them to finish picking early.",
     plUpdated: "Locations updated", plExcel: "Plan Excel", plExcelTitle: "Download the plan as an Excel file", plLimit: "Show", plAll: "All", plSearch: "Search zone or location…",
@@ -502,6 +504,7 @@ let liveData = null;
 let liveJobs = null;
 let carryRows = [];
 let liveNow = [];
+const liveFilter = { warehouse: "all", state: "all", search: "" };
 let carryWarehouse = "all";
 let liveIncidents = null;
 let liveHistory = [];
@@ -509,6 +512,7 @@ let planLocations = null;
 let planZones = [];
 let pickerZones = new Map();
 let staffHired = new Map();
+let staffNames = new Map();
 
 // The key the sheet matches users with: "mak00213aba@…" and the attendance ID "Mak00213A" both become "mak213".
 function staffKey(user) {
@@ -523,11 +527,14 @@ function parseStaff(rows) {
   const header = (rows[0] || []).map((cell) => String(cell ?? "").trim());
   const keyAt = header.indexOf("match_key");
   const dateAt = header.indexOf("hiring_date");
+  const nameAt = header.indexOf("Employee Name");
   const hired = new Map();
+  staffNames = new Map();
   if (keyAt < 0 || dateAt < 0) return hired;
   rows.slice(1).forEach((row) => {
     const key = textAt(row, keyAt);
     const text = textAt(row, dateAt);
+    if (key && nameAt >= 0 && textAt(row, nameAt)) staffNames.set(key, textAt(row, nameAt).split(/\s+/).slice(0, 2).join(" "));
     const dayFirst = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     const iso = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : dayFirst ? `${dayFirst[3]}-${dayFirst[2].padStart(2, "0")}-${dayFirst[1].padStart(2, "0")}` : "";
     if (key && iso && !hired.has(key)) hired.set(key, iso);
@@ -3309,7 +3316,6 @@ function renderPickersPage(data, { animate = true } = {}) {
   $("#pickerTable").innerHTML = `${head}<tbody>${body || `<tr><td colspan="${10 + hours.length}" class="empty-state">${t(inScope.length ? "pkNoMatch" : "pkNoData")}</td></tr>`}</tbody>`;
   $("#pickerCount").textContent = `${list.length} ${t("pkOf")} ${inScope.length} ${t("pkShowing")}`;
   $("#pickersUpdated").textContent = data.siteUpdatedAt || data.date || "—";
-  renderOpenJobs(data);
   renderPickingHours(data);
   renderIncidents(data);
 }
@@ -3362,11 +3368,11 @@ function topReason(group) {
   return reason ? reasonLabel(reason) : "—";
 }
 
-// Names by username without the domain, from the sheet's list and then from the pickers working today.
+// Names by username without the domain: today's pickers, then the sheet's list, then the staff list.
 function shortNames(data) {
   const names = new Map([...pickerNames(data)].map(([user, name]) => [user.split("@")[0], name]));
   pickerProductivity(data, { allHours: true }).pickers.forEach((picker) => { if (picker.name) names.set(picker.user.toLowerCase().split("@")[0], picker.name); });
-  return names;
+  return { get: (user) => names.get(user) || staffNames.get(staffKey(user)) || "" };
 }
 
 // Pickers with no job open now. After three hours without one the picker is taken to have finished for the day.
@@ -3382,36 +3388,55 @@ function idlePickers() {
     const busy = new Set(openJobTimes().map((job) => job.user));
     list = (liveJobs?.lastClosed || []).filter((row) => !busy.has(row.user));
   }
-  return list.map((row) => ({ ...row, minutes: Math.max(0, asOf - (stampMinutes(row.closed) ?? -Infinity)) })).filter((row) => row.minutes <= IDLE_GONE_MINUTES).sort((left, right) => right.minutes - left.minutes);
+  return list.map((row) => ({ ...row, minutes: Math.max(0, asOf - (stampMinutes(row.closed) ?? -Infinity)) })).filter((row) => Number.isFinite(row.minutes)).sort((left, right) => right.minutes - left.minutes);
 }
 
-// Who is on a job right now and for how long. It is a picture of the last update, so the hour filter does not apply.
-function renderOpenJobs(data) {
-  const keys = selectedKeys();
-  const types = pickerFilter.types;
-  const shown = (job) => (!keys || keys.includes(job.key)) && (!types || types.includes(job.type));
-  const jobs = openJobTimes().filter(shown);
-  const idle = idlePickers().filter(shown);
+// The follow-up page: every picker as of the last update, on a job or without one, and for how long.
+// Its filters are its own. Idle come first and longest first, as they need someone to act; then the open jobs.
+function renderLivePage(data) {
   const names = shortNames(data);
-  $("#openJobsSub").textContent = t("ojSub").replace("{time}", liveData?.updated.slice(11, 16) || "—");
-  // Idle the longest first, as they need someone to act; then the open jobs, longest first.
-  const late = (minutes, limit) => (minutes >= limit ? "is-bad" : "is-good");
-  const line = (row, state) => {
-    const onJob = state === "job";
-    const zone = (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / ");
-    const limit = onJob ? JOB_ALERT_MINUTES : IDLE_ALERT_MINUTES;
-    return `<td><span class="picker-name"><span><strong>${escapeHtml(names.get(row.user) || row.user)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.minutes >= limit ? "is-bad" : "is-open"}">${t(onJob ? "ojOnJob" : "ojIdle")}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${late(row.minutes, limit)}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml((onJob ? row.created : row.closed).slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(zone || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${onJob && row.minutes >= 5 ? formatNumber(Math.round((row.picked / row.minutes) * 60)) : "—"}</td>`;
+  const shifts = new Map(pickerProductivity(data, { allHours: true }).pickers.map((picker) => [picker.user.toLowerCase().split("@")[0], picker.shift]));
+  const everyone = [
+    ...idlePickers().map((row) => ({ ...row, state: row.minutes > IDLE_GONE_MINUTES ? "gone" : "idle", since: row.closed, limit: IDLE_ALERT_MINUTES })),
+    ...openJobTimes().map((row) => ({ ...row, state: "job", since: row.created, limit: JOB_ALERT_MINUTES })),
+  ].map((row) => ({ ...row, name: names.get(row.user) || row.user, shift: shifts.get(row.user) || "—", late: row.state !== "gone" && row.minutes >= row.limit }));
+  const keys = [...new Set(everyone.map((row) => row.key))].filter(Boolean).sort();
+  if (liveFilter.warehouse !== "all" && !keys.includes(liveFilter.warehouse)) liveFilter.warehouse = "all";
+  fillSelect($("#liveWarehouse"), [["all", t("pkAllWarehouses")], ...keys.map((key) => [key, key])], liveFilter.warehouse);
+  fillSelect($("#liveState"), [["all", t("lvAll")], ["late", t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)], ["idle", t("ojIdle")], ["job", t("ojOnJob")], ["long", t("lvLongJob")], ["gone", t("lvGone")]], liveFilter.state);
+  const search = liveFilter.search.trim().toLowerCase();
+  const scope = everyone.filter((row) => (liveFilter.warehouse === "all" || row.key === liveFilter.warehouse) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
+  const matches = {
+    all: (row) => row.state !== "gone", idle: (row) => row.state === "idle", job: (row) => row.state === "job", gone: (row) => row.state === "gone",
+    late: (row) => row.state === "idle" && row.late, long: (row) => row.state === "job" && row.late,
   };
-  const lines = [...idle.map((row) => line(row, "idle")), ...jobs.map((row) => line(row, "job"))];
-  $("#openJobsCount").innerHTML = lines.length ? `<span class="picker-pill is-good">${t("ojOnJob")} ${formatNumber(new Set(jobs.map((job) => job.user)).size)}</span> <span class="picker-pill is-open">${t("ojIdle")} ${formatNumber(idle.length)}</span> <span class="picker-pill is-bad">${t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)} ${formatNumber(idle.filter((row) => row.minutes >= IDLE_ALERT_MINUTES).length)}</span>` : "";
-  $("#openJobs").innerHTML = lines.length
-    ? `<table class="picker-summary"><thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("ojPicked")}</th><th>${t("ojPace")}</th></tr></thead><tbody>${lines.map((cells, index) => `<tr><td>${index + 1}</td>${cells}</tr>`).join("")}</tbody></table>`
-    : `<div class="empty-state">${t(liveJobs && liveData ? "ojNone" : "ojNoSync")}</div>`;
-  // The site counts every active picker, but the synced jobs only hold those with units, so say how many are missing.
-  const active = liveData && !types && !liveNow.length ? liveData.codes.filter((code) => code !== "ALL" && (!keys || keys.includes(warehouseKey(code)))).reduce((sum, code) => sum + liveData.value("active_pickers", code), 0) : 0;
-  const missing = active - new Set(jobs.map((job) => job.user)).size;
-  $("#openJobsNote").hidden = missing <= 0;
-  $("#openJobsNote").textContent = missing > 0 ? t("ojMissing").replace("{count}", formatNumber(missing)) : "";
+  const people = (state) => new Set(scope.filter(matches[state]).map((row) => row.user)).size;
+  $("#liveUpdated").textContent = liveData?.updated.slice(11, 16) || "—";
+  // The bookmark repeats every five minutes; past ten the times shown no longer hold.
+  const cairoNow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Cairo", dateStyle: "short", timeStyle: "short" }).format(new Date());
+  const age = liveData ? stampMinutes(cairoNow) - stampMinutes(liveData.updated) : 0;
+  $("#liveStale").hidden = age <= 10;
+  $("#liveStale").textContent = age > 10 ? t("lvStale").replace("{time}", formatDuration(age)) : "";
+  const worst = scope.find(matches.idle);
+  const longest = scope.find(matches.job);
+  const kpis = [
+    { state: "job", label: t("ojOnJob"), value: people("job"), sub: longest ? t("lvLongest").replace("{time}", formatDuration(longest.minutes)) : "—", icon: "✓", accent: colors.green },
+    { state: "idle", label: t("ojIdle"), value: people("idle"), sub: worst ? t("lvLongest").replace("{time}", formatDuration(worst.minutes)) : "—", icon: "◷", accent: colors.amber },
+    { state: "late", label: t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES), value: people("late"), sub: t("lvLateSub"), icon: "!", accent: colors.red },
+    { state: "long", label: t("lvLongJob"), value: people("long"), sub: t("lvLongSub"), icon: "▲", accent: colors.violet },
+  ];
+  $("#liveKpis").innerHTML = kpis.map((metric, index) => `<article class="kpi-card" style="--accent:${metric.accent};--i:${index}"><div class="kpi-top"><span>${escapeHtml(metric.label)}</span><span class="kpi-icon">${metric.icon}</span></div><div class="kpi-value">${formatNumber(metric.value)}</div><div class="kpi-sub">${escapeHtml(metric.sub)}</div></article>`).join("");
+  const rows = scope.filter(matches[liveFilter.state]).map((row, index) => {
+    const onJob = row.state === "job";
+    const zone = (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / ");
+    const status = { job: "ojOnJob", idle: "ojIdle", gone: "lvGone" }[row.state];
+    return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(t(status))}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(zone || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
+  }).join("");
+  $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty-state">${t(everyone.length ? "pkNoMatch" : "ojNoSync")}</td></tr>`}</tbody>`;
+  const notes = [];
+  if (people("gone")) notes.push(t("lvGoneNote").replace("{count}", formatNumber(people("gone"))));
+  if (liveData && !liveNow.length) notes.push(t("lvOldNote"));
+  $("#liveNote").textContent = notes.join(" ");
 }
 
 // Picking by hour, laid out like the incidents table: pickers, units, the rolled target, and units per picking type.
@@ -3702,13 +3727,15 @@ function renderCarryPage(data) {
     : `<div class="empty-state">${t("cyNoHours")}</div>`;
 }
 
-// #plan shows the picking plan and #carry yesterday's work; anything else shows the picker page.
+// #live shows the picker follow-up, #plan the picking plan and #carry yesterday's work; anything else shows the picker page.
 function applyView() {
   const plan = location.hash === "#plan";
   const carry = location.hash === "#carry";
+  const live = location.hash === "#live";
   document.body.classList.toggle("view-plan", plan);
   document.body.classList.toggle("view-carry", carry);
-  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (plan ? "#plan" : carry ? "#carry" : "#pickers")));
+  document.body.classList.toggle("view-live", live);
+  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (plan ? "#plan" : carry ? "#carry" : live ? "#live" : "#pickers")));
 }
 
 function renderDashboard(data) {
@@ -3718,6 +3745,7 @@ function renderDashboard(data) {
   renderPickersPage(data);
   renderPlanPage(data);
   renderCarryPage(data);
+  renderLivePage(data);
   $("#connectionBanner").hidden = !lastSyncError;
 }
 
@@ -4013,6 +4041,10 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   planFilter.warehouses = chosen.size && chosen.size < keys.length ? keys.filter((key) => chosen.has(key)) : null;
   renderPlanPage(dashboardData);
 });
+[["#liveWarehouse", "warehouse", "change"], ["#liveState", "state", "change"], ["#liveSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
+  liveFilter[field] = event.target.value;
+  if (dashboardData) renderLivePage(dashboardData);
+}));
 $("#carryWarehouse").addEventListener("change", (event) => {
   carryWarehouse = event.target.value;
   if (dashboardData) renderCarryPage(dashboardData);

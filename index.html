@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=64">
-    <script src="app.js?v=85" defer></script>
+    <link rel="stylesheet" href="styles.css?v=65">
+    <script src="app.js?v=86" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -21,6 +21,7 @@
         <div class="nav-label" data-i18n="navSection">لوحة المتابعة</div>
         <nav class="main-nav">
           <a class="nav-link nav-link-pickers active" href="#pickers"><span class="nav-icon">♙</span><span data-i18n="navPickers">إنتاجية البيكرز</span></a>
+          <a class="nav-link nav-link-live" href="#live"><span class="nav-icon">◷</span><span data-i18n="navLive">Live follow-up</span></a>
           <a class="nav-link nav-link-plan" href="#plan"><span class="nav-icon">⌖</span><span data-i18n="navPlan">خطة البيك</span></a>
           <a class="nav-link nav-link-carry" href="#carry"><span class="nav-icon">↺</span><span data-i18n="navCarry">Yesterday's work</span></a>
         </nav>
@@ -117,12 +118,6 @@
                 <label class="search-box"><span>⌕</span><input id="pickerSearch" type="search" placeholder="ابحث بالاسم أو اليوزر…" aria-label="ابحث بالاسم أو اليوزر" data-i18n-placeholder="pkSearch" data-i18n-aria="pkSearch"></label>
               </div>
             </div>
-
-            <article class="panel picker-panel picking-hours-panel" style="margin-bottom:14px">
-              <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="ojTitle">Live picker follow-up</h3><p id="openJobsSub"></p></div></div><div id="openJobsCount"></div></div>
-              <div class="table-scroll" id="openJobs" style="max-height:460px"></div>
-              <p class="picker-note" id="openJobsNote" hidden></p>
-            </article>
 
             <section class="dashboard-grid picker-grid">
               <article class="panel picker-panel">
@@ -335,6 +330,31 @@
                 </div>
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="planZones"></table></div>
+            </article>
+          </section>
+
+          <section class="plan-page live-page" id="live" aria-labelledby="liveTitle">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="lvEyebrow">Live follow-up</span></div>
+                <h1 id="liveTitle"><span class="heading-main" data-i18n="lvMain">Who is</span> <span data-i18n="lvAccent">working now</span></h1>
+                <p data-i18n="lvIntro"></p>
+              </div>
+              <div class="heading-meta picker-heading-meta">
+                <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">Last site update</small><strong id="liveUpdated">—</strong></span></div>
+              </div>
+            </div>
+            <div class="connection-banner" id="liveStale" role="status" hidden></div>
+            <div class="filter-controls plan-filters">
+              <label><span data-i18n="warehouse">Warehouse</span><select id="liveWarehouse"></select></label>
+              <label><span data-i18n="statusCol">Status</span><select id="liveState"></select></label>
+              <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
+            </div>
+            <div class="kpi-grid plan-kpis" id="liveKpis" aria-live="polite"></div>
+            <article class="panel picker-table-panel plan-panel">
+              <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="lvTable">Pickers now</h3><p data-i18n="lvTableSub"></p></div></div></div>
+              <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>
+              <p class="picker-note" id="liveNote"></p>
             </article>
           </section>
 
