@@ -84,6 +84,7 @@ const messages = {
     rptHourMet: "محققين من الشغالين",
     rptHourBanner: "بيانات الساعة", rptHourClosed: "الساعة دي خلصت", rptHourRunning: "الساعة دي لسه شغالة", rptHourDone: "منجز الساعة", rptHourTarget: "مستهدف الساعة",
     rptHourGap: "الفرق عن المستهدف", rptHourWorkers: "شغالين الساعة دي", rptHourPerPicker: "قطع لكل بيكر", rptVsPrevious: "عن الساعة اللي قبلها",
+    lvExcelTitle: "تنزيل الجدول زي ما هو ظاهر بالفلاتر في ملف Excel", lvMinutes: "الدقايق", lvPlan: "الخطة", lvSearched: "البحث",
     rptBothTitle: "شغل النهارده وامبارح في الساعة", rptTodayWork: "خطة النهارده", rptOldWork: "خطة امبارح", rptBothWork: "الإجمالي", rptOldDay: "امبارح، طول اليوم", rptOldLeft: "امبارح، لسه فاضل", rptOldMissing: "شغل امبارح مش موجود في آخر تحديث.", rptOldNote: "↺ يعني شغل فاضل من خطة امبارح.",
     rptHourWarehouses: "كل مخزن في الساعة دي", rptRemainingNow: "الفاضل لحد دلوقتي", rptRequiredEach: "المطلوب من كل بيكر", rptHourPickers: "البيكرز اللي اشتغلوا الساعة دي", rptWarehouseZone: "المخزن / الزون", rptHiredCol: "تاريخ التعيين", rptTenureCol: "بقاله (يوم)",
     rptPicked: "اتلقط", rptStopped: "اشتغلوا الساعة اللي قبلها ومظهروش الساعة دي",
@@ -333,6 +334,7 @@ const messages = {
     rptHourMet: "Pickers on target",
     rptHourBanner: "Figures for", rptHourClosed: "This hour is closed", rptHourRunning: "This hour is still running", rptHourDone: "Picked this hour", rptHourTarget: "Target this hour",
     rptHourGap: "Gap to target", rptHourWorkers: "Pickers this hour", rptHourPerPicker: "Units per picker", rptVsPrevious: "Versus the hour before",
+    lvExcelTitle: "Download this table as shown, with its filters, as an Excel file", lvMinutes: "Minutes", lvPlan: "Plan", lvSearched: "Search",
     rptBothTitle: "Today's and yesterday's work this hour", rptTodayWork: "Today's plan", rptOldWork: "Yesterday's plan", rptBothWork: "Total picked", rptOldDay: "Yesterday's, all day", rptOldLeft: "Yesterday's, still left", rptOldMissing: "Yesterday's work is not in the last update, so this report shows today's plan only.", rptOldNote: "↺ marks work left from yesterday's plan. A picker's figure includes it; the warehouse and target tables cover today's plan only. Batch units of yesterday cannot be told apart on the site.",
     rptHourWarehouses: "Each warehouse this hour", rptRemainingNow: "Remaining now", rptRequiredEach: "Required per picker", rptHourPickers: "Pickers who worked this hour", rptWarehouseZone: "WH / Zone", rptHiredCol: "Hiring date", rptTenureCol: "Days here",
     rptPicked: "Picked", rptStopped: "Worked the hour before but not this hour",
@@ -3469,6 +3471,53 @@ function idlePickers() {
 
 // The follow-up page: every picker as of the last update, on a job or without one, and for how long.
 // Its filters are its own. Idle come first and longest first, as they need someone to act; then the open jobs.
+// The live table's rows as last drawn, with its filters, for the Excel file.
+let liveExport = [];
+
+async function exportLiveExcel() {
+  const button = $("#liveExcelButton");
+  if (button.disabled || !liveExport.length) return;
+  const label = button.querySelector(".report-button-label");
+  // A sync can redraw the page while the Excel library loads, so the rows are taken now.
+  const list = liveExport;
+  const updated = followUpTime() || "";
+  const filters = [$("#liveWarehouse"), $("#liveState")].map((select) => select.selectedOptions[0]?.textContent || "");
+  const search = liveFilter.search.trim();
+  button.disabled = true;
+  button.classList.add("is-loading");
+  label.textContent = t("reportPreparing");
+  try {
+    const XLSX = await ensureXlsxLibrary();
+    const intro = [
+      [t("lvTable")],
+      [t("pkSiteUpdate"), updated],
+      [t("rptWarehouse"), filters[0]],
+      [t("statusCol"), filters[1]],
+      ...(search ? [[t("lvSearched"), search]] : []),
+      [],
+    ];
+    const header = ["#", t("nameCol"), t("userCol"), t("statusCol"), t("lvMinutes"), t("ojStarted"), t("warehouse"), t("ojZone"), t("pkTypeCol"), t("shiftCol"), t("ojPicked"), t("lvToday"), t("lvPlan")];
+    const rows = list.map((row, index) => [
+      index + 1, staffNames.get(staffKey(row.user)) || row.name, row.user, row.statusText, Math.round(row.minutes), row.since.slice(11, 16), row.key, row.zoneText,
+      PICKING_TYPE_SHORT[row.type] || row.type, row.shift === "—" ? "" : row.shift, row.state === "job" ? Math.round(row.picked) : "",
+      typeof row.today === "number" ? Math.round(row.today) : "", row.state === "job" ? t(row.carried ? "rptOldWork" : "rptTodayWork") : "",
+    ]);
+    const sheet = XLSX.utils.aoa_to_sheet([...intro, header, ...rows]);
+    sheet["!cols"] = [18, 32, 15, 13, 10, 8, 11, 26, 16, 10, 12, 12, 17].map((wch) => ({ wch }));
+    sheet["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: intro.length, c: 0 }, e: { r: intro.length + rows.length, c: header.length - 1 } }) };
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, "Pickers now");
+    XLSX.writeFile(book, `noon-live-pickers-${updated.slice(0, 10)}-${updated.slice(11, 16).replace(":", "")}.xlsx`);
+  } catch (error) {
+    console.error("Live Excel export failed:", error);
+    alert(t("pkExcelFailed"));
+  } finally {
+    label.textContent = t("pkExcel");
+    button.disabled = !liveExport.length;
+    button.classList.remove("is-loading");
+  }
+}
+
 function renderLivePage(data) {
   const names = shortNames(data);
   const shifts = new Map(pickerProductivity(data, { allHours: true }).pickers.map((picker) => [picker.user.toLowerCase().split("@")[0], picker.shift]));
@@ -3502,11 +3551,15 @@ function renderLivePage(data) {
     { state: "long", label: t("lvLongJob"), value: people("long"), sub: t("lvLongSub"), icon: "▲", accent: colors.violet },
   ];
   $("#liveKpis").innerHTML = kpis.map((metric, index) => `<article class="kpi-card" style="--accent:${metric.accent};--i:${index}"><div class="kpi-top"><span>${escapeHtml(metric.label)}</span><span class="kpi-icon">${metric.icon}</span></div><div class="kpi-value">${formatNumber(metric.value)}</div><div class="kpi-sub">${escapeHtml(metric.sub)}</div></article>`).join("");
-  const rows = scope.filter(matches[liveFilter.state]).map((row, index) => {
+  liveExport = scope.filter(matches[liveFilter.state]).map((row) => ({
+    ...row,
+    zoneText: (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / "),
+    statusText: t({ job: "ojOnJob", idle: "ojIdle", gone: "lvGone" }[row.state]),
+  }));
+  if (!$("#liveExcelButton").classList.contains("is-loading")) $("#liveExcelButton").disabled = !liveExport.length;
+  const rows = liveExport.map((row, index) => {
     const onJob = row.state === "job";
-    const zone = (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / ");
-    const status = { job: "ojOnJob", idle: "ojIdle", gone: "lvGone" }[row.state];
-    return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(t(status))}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(zone || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
+    return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(row.statusText)}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(row.zoneText || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
   }).join("");
   $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty-state">${t(everyone.length ? "pkNoMatch" : liveData ? "lvWriting" : "ojNoSync")}</td></tr>`}</tbody>`;
   const notes = [];
@@ -4062,6 +4115,7 @@ $("#pickerSummary").addEventListener("click", (event) => {
   });
 });
 $("#pickerExcelButton").addEventListener("click", exportPickersExcel);
+$("#liveExcelButton").addEventListener("click", exportLiveExcel);
 $("#incidentHourReportButton").addEventListener("click", generateIncidentHourReport);
 $("#incidentDayReportButton").addEventListener("click", generateIncidentDayReport);
 $("#incidentExcelButton").addEventListener("click", exportIncidentsExcel);
