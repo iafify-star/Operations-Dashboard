@@ -923,7 +923,7 @@ body.view-carry .page-wrap > .carry-page { display: block; }
   .plan-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .plan-filters select { min-width: 120px; }
-#liveWarehouseMenu { inset-inline: 0 auto; }
+#liveWarehouseMenu, #carryWarehouseMenu { inset-inline: 0 auto; }
 @media (max-width: 620px) {
   .plan-page .report-button-label { display: inline; }
   .plan-page .picker-heading-meta .report-button { flex: 1; justify-content: center; }
@@ -936,6 +936,7 @@ body.view-carry .page-wrap > .carry-page { display: block; }
 .report-hourly .report-workers th, .report-hourly .report-workers td { padding-inline: 4px; font-size: 8px; }
 .report-hourly .report-workers td:nth-child(3), .report-hourly .report-workers td:nth-child(4) { white-space: nowrap; color: #46536c; }
 .report-hourly .report-workers .report-person small { white-space: nowrap; }
+.report-hourly .report-footnote { margin-block: 0; padding-block: 3px 0; line-height: 1.4; }
 .report-keep { padding-bottom: 80px; margin-bottom: -80px; }
 /* Long zone and type lists wrap, so the table never runs past the page. */
 .report-hourly .report-workers td:nth-child(5) .report-person small { max-width: 150px; margin-inline: auto; white-space: normal; }

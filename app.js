@@ -92,6 +92,7 @@ const messages = {
     pkExcel: "تنزيل Excel", pkExcelTitle: "تنزيل جدول البيكرز زي ما هو ظاهر بالفلاتر في ملف Excel", pkExcelFailed: "تعذر تجهيز ملف Excel، جرّب تاني.",
     pkRemainingTitle: "الفاضل في كل مخزن", pkRemainingSub: "المتبقي من المطلوب ومين شغال دلوقتي، دوس على المخزن عشان تفلتر عليه",
     pkOfRequired: "من", pkPerActive: "على كل بيكر شغال", pkNoneActive: "مفيش حد شغال الساعة دي", pkFrom: "من الساعة", pkTo: "إلى الساعة",
+    pkCurrentHour: "الساعة لحد دلوقتي", pkCurrentHourTitle: "تنزيل الساعة الجارية من أولها لحد آخر تحديث من الموقع",
     pkHourReport: "تقرير الساعة", pkHourReportTitle: "تنزيل تقرير آخر ساعة خلصت: المنجز والشغالين واللي محتاجين متابعة",
     pkShiftReport: "تقرير آخر الشيفت", pkShiftReportTitle: "تنزيل تقرير الشيفت حسب الفترة والمخزن والشيفت المختارين",
     rptPickHourHeading: "تقرير التجهيز الساعي", rptShiftHeading: "تقرير آخر الشيفت", rptPeriod: "الفترة", rptShift: "الشيفت", rptWarehouse: "المخزن",
@@ -342,6 +343,7 @@ const messages = {
     pkExcel: "Download Excel", pkExcelTitle: "Download the picker table as shown, with its filters, as an Excel file", pkExcelFailed: "The Excel file could not be prepared. Please try again.",
     pkRemainingTitle: "Remaining by warehouse", pkRemainingSub: "What is left of the plan and who is working now; click a warehouse to filter",
     pkOfRequired: "of", pkPerActive: "per active picker", pkNoneActive: "nobody working this hour", pkFrom: "From", pkTo: "To",
+    pkCurrentHour: "This hour so far", pkCurrentHourTitle: "Download the hour in progress, from its start to the last site update",
     pkHourReport: "Hourly report", pkHourReportTitle: "Download the last finished hour: output, who worked and who needs follow-up",
     pkShiftReport: "End of shift", pkShiftReportTitle: "Download the shift report for the selected hours, warehouse and shift",
     rptPickHourHeading: "Hourly Picking Report", rptShiftHeading: "End of Shift Report", rptPeriod: "Period", rptShift: "Shift", rptWarehouse: "Warehouse",
@@ -508,15 +510,7 @@ let liveData = null;
 let liveJobs = null;
 let carryRows = [];
 let liveNow = [];
-// warehouses: null for every warehouse, or the list of chosen keys (ID01, ID02…).
-const liveFilter = { warehouses: null, state: "all", search: "" };
-try {
-  const saved = JSON.parse(localStorage.getItem("liveWarehouses"));
-  if (Array.isArray(saved) && saved.length) liveFilter.warehouses = saved.map(String);
-} catch (error) {
-  // Nothing usable saved: start with every warehouse.
-}
-let carryWarehouse = "all";
+const liveFilter = { state: "all", search: "" };
 let liveIncidents = null;
 let liveHistory = [];
 let planLocations = null;
@@ -1656,10 +1650,21 @@ function carriedInHour(hour, keys) {
   return people;
 }
 
+// The latest hour with picks, and the site update it runs to ("16:07"); `over` once that update is past the hour.
+function currentHourSpan(view) {
+  const hour = view.hours[view.hours.length - 1] ?? null;
+  const stamp = String(dashboardData?.siteUpdatedAt || liveData?.updated || "").match(/(\d{1,2}):(\d{2})(?!.*\d:\d)/);
+  const minute = stamp ? Number(stamp[1]) * 60 + Number(stamp[2]) : null;
+  const over = hour !== null && minute !== null && minute >= (hour + 1) * 60;
+  return { hour, over, until: over || !stamp ? null : `${stamp[1].padStart(2, "0")}:${stamp[2]}` };
+}
+
 // One hour in full: what was picked against target, each warehouse, who worked and who fell short.
-function buildHourReportDocument(data) {
+// With `current` it covers the hour in progress, from its start to the last site update.
+function buildHourReportDocument(data, { current = false } = {}) {
   const view = pickerProductivity(data, { allHours: true });
-  const hour = reportHourChoice(view);
+  const span = currentHourSpan(view);
+  const hour = current ? span.hour : reportHourChoice(view);
   const index = view.hours.indexOf(hour);
   const keys = selectedKeys();
   const now = new Date();
@@ -1677,7 +1682,9 @@ function buildHourReportDocument(data) {
   const lines = hourLines(view, keys);
   const line = lines[index] || { done: 0, target: 0, staff: 0, open: false };
   const previous = index > 0 ? lines[index - 1] : null;
-  const running = view.isOpen(hour);
+  const running = hour === span.hour && !span.over && (current || view.isOpen(hour));
+  // While the hour runs, a target already reached shows as met; the rest are still in progress, not missed.
+  const hourStatus = (met) => (running && !met ? reportPill(t("hourOpen"), "muted") : status(met));
   const pickers = pickerScope(view, { keys });
   const cellAt = (picker) => (index >= 0 ? picker.cells[index] : null);
   // Fewest units first across every shift and picking type, so the pickers who need a word are at the top.
@@ -1703,20 +1710,20 @@ function buildHourReportDocument(data) {
   const statItems = [
     [t("rptHourDone"), formatNumber(line.done), colors.green],
     [t("rptHourTarget"), line.target ? formatNumber(line.target) : "—", colors.blue],
-    [t("rptHourGap"), line.target && !running ? signed(line.done - line.target) : "—", line.done >= line.target ? colors.teal : colors.red],
+    [t("rptHourGap"), line.target ? signed(line.done - line.target) : "—", line.done >= line.target ? colors.teal : colors.red],
     [t("pkRate"), line.target ? percent(line.done, line.target) : "—", line.done >= line.target ? colors.teal : colors.red],
     [t("rptHourWorkers"), formatNumber(worked.length), colors.violet],
     [t("rptHourPerPicker"), worked.length ? formatNumber((line.done + carriedUnits) / worked.length) : "—", colors.amber],
-    [t("rptHourMet"), running ? "—" : `${worked.filter((picker) => metHour(hourTotal(picker))).length} / ${worked.length}`, colors.green],
-    [t("rptVsPrevious"), previous ? `${signed(line.done - previous.done)}` : "—", previous && line.done < previous.done ? colors.red : colors.green],
+    [t("rptHourMet"), `${worked.filter((picker) => metHour(hourTotal(picker))).length} / ${worked.length}`, colors.green],
+    [t("rptVsPrevious"), previous && !running ? `${signed(line.done - previous.done)}` : "—", !running && previous && line.done < previous.done ? colors.red : colors.green],
   ];
 
   const remainingOf = new Map(warehouseRemaining(view, keys).map((item) => [item.key, item]));
   const warehouses = view.warehouses.filter((item) => (!keys || keys.includes(item.key)) && (item.units.get(hour) || item.target || remainingOf.has(item.key)));
   const warehouseLine = (label, done, target, staff, remaining) => [
-    label, { html: `<b>${formatNumber(done)}</b>` }, target ? formatNumber(target) : "—", target && !running ? delta(done - target) : "—",
+    label, { html: `<b>${formatNumber(done)}</b>` }, target ? formatNumber(target) : "—", target ? delta(done - target) : "—",
     figure(staff), staff ? formatNumber(done / staff) : "—", staff && target ? formatNumber(target / staff) : "—",
-    running ? reportPill(t("hourOpen"), "muted") : target ? status(done >= target) : "—", remaining === null ? "—" : formatNumber(remaining),
+    target ? hourStatus(done >= target) : running ? reportPill(t("hourOpen"), "muted") : "—", remaining === null ? "—" : formatNumber(remaining),
   ];
   const warehouseRows = warehouses.map((item) => warehouseLine(item.key, item.units.get(hour) || 0, item.targets?.get(hour) ?? item.target, item.staff.get(hour) || 0, remainingOf.get(item.key)?.remaining ?? null));
   const warehouseTable = reportDataTable({
@@ -1796,7 +1803,7 @@ function buildHourReportDocument(data) {
     return [String(position + 1), person(picker), tenure ? { html: `<bdi dir="ltr">${escapeHtml(tenure.date)}</bdi>` } : "—", tenure ? formatNumber(tenure.days) : "—",
       placeAt(picker, hour), picker.shift || "—", typeLabel(types), { html: `<span class="report-person"><b>${formatNumber(total)}</b>${old ? `<small class="report-carry">${CARRY_MARK} ${formatNumber(old)}</small>` : ""}</span>` },
       formatNumber(PICKER_HOUR_TARGET), percent(total, PICKER_HOUR_TARGET),
-      cell.open ? reportPill(t("hourOpen"), "muted") : status(metHour(total))];
+      hourStatus(metHour(total))];
   };
   const workedTable = reportDataTable({
     headers: ["#", t("nameCol"), t("rptHiredCol"), t("rptTenureCol"), t("rptWarehouseZone"), t("shiftCol"), t("pkTypeCol"), t("rptPicked"), t("pkRequired"), t("pkRate"), t("statusCol")],
@@ -1825,7 +1832,7 @@ function buildHourReportDocument(data) {
     : `<p class="report-footnote">${escapeHtml(t("rptOldMissing"))}</p>`;
   const openLine = lines.find((item) => item.open && item.hour !== hour);
   const runningNote = openLine ? `<p class="report-footnote">${escapeHtml(`${t("rptRunningNote")} ${formatHour(openLine.hour)}: ${formatNumber(openLine.done)}`)}</p>` : "";
-  const hourText = hour === null ? "—" : `${formatHour(hour)} – ${formatHour(nextHour)}`;
+  const hourText = hour === null ? "—" : `${formatHour(hour)} – ${running && span.until ? span.until : formatHour(nextHour)}`;
   const banner = `<div class="report-hour-banner"><div><small>${escapeHtml(t("rptHourBanner"))}</small><strong>${escapeHtml(hourText)}</strong></div><span>${escapeHtml(t(running ? "rptHourRunning" : "rptHourClosed"))} · <bdi dir="ltr">${escapeHtml(data.date || "")}</bdi></span></div>`;
   const chips = `${chip(t("reportHourLabel"), hourText, true)}${chip(t("rptWarehouse"), selectionLabel())}${chip(t("pkTypeCol"), typesLabel())}${chip(t("reportIssuedLabel"), issuedAt)}${chip(t("pkSiteUpdate"), data.siteUpdatedAt || "—")}`;
 
@@ -2305,6 +2312,8 @@ function generateProductivityReport() {
   });
 }
 
+const HOUR_REPORT_BREAKS = { mode: ["css", "legacy"], avoid: ["tr", ".report-stats", ".report-keep", ".report-footnote", ".report-hour-banner"] };
+
 function generatePickerHourReport() {
   const hour = dashboardData ? reportHourChoice(pickerProductivity(dashboardData, { allHours: true })) : null;
   return exportReport({
@@ -2312,7 +2321,33 @@ function generatePickerHourReport() {
     labelKey: "pkHourReport",
     buildDocument: buildHourReportDocument,
     filename: `noon-picking-hour-${reportStamp()}-${hour === null ? "latest" : `${String(hour).padStart(2, "0")}00`}.pdf`,
-    pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".report-stats", ".report-keep", ".report-footnote", ".report-hour-banner"] },
+    pagebreak: HOUR_REPORT_BREAKS,
+  });
+}
+
+// The hour in progress so far. The figures are read again first, so the report runs to the latest sync.
+async function generateCurrentHourReport() {
+  const button = $("#pickerCurrentHourButton");
+  if (!dashboardData || reportBusy || button.disabled) return undefined;
+  const label = button.querySelector(".report-button-label");
+  button.disabled = true;
+  button.classList.add("is-loading");
+  label.textContent = t("reportPreparing");
+  try {
+    await loadDashboard();
+  } finally {
+    label.textContent = t("pkCurrentHour");
+    button.disabled = false;
+    button.classList.remove("is-loading");
+  }
+  const { hour, until } = currentHourSpan(pickerProductivity(dashboardData, { allHours: true }));
+  const start = hour === null ? "latest" : `${String(hour).padStart(2, "0")}00`;
+  return exportReport({
+    buttonSelector: "#pickerCurrentHourButton",
+    labelKey: "pkCurrentHour",
+    buildDocument: (data) => buildHourReportDocument(data, { current: true }),
+    filename: `noon-picking-hour-${reportStamp()}-${start}${until ? `-to-${until.replace(":", "")}` : ""}.pdf`,
+    pagebreak: HOUR_REPORT_BREAKS,
   });
 }
 
@@ -3478,19 +3513,71 @@ function idlePickers() {
 
 // The follow-up page: every picker as of the last update, on a job or without one, and for how long.
 // Its filters are its own. Idle come first and longest first, as they need someone to act; then the open jobs.
-let liveWarehouseKeys = [];
-// True after "All" is unticked: every box is empty and the next tick starts a fresh choice.
-let liveMenuCleared = false;
-
-function liveWarehousesLabel() {
-  return liveFilter.warehouses ? liveFilter.warehouses.join(", ") : t("pkAllWarehouses");
+// A warehouse menu that takes several choices, remembered on the device. `prefix` names its elements
+// (liveWarehousePicker, liveWarehouseButton…); `redraw` draws the page that follows the choice.
+function createWarehouseMenu(prefix, storageKey, redraw) {
+  const part = (name) => $(`#${prefix}Warehouse${name}`);
+  let keys = [];
+  // null stands for every warehouse; otherwise the chosen keys (ID01, ID02…).
+  let chosen = null;
+  // True after "All" is unticked: every box is empty and the next tick starts a fresh choice.
+  let cleared = false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved) && saved.length) chosen = saved.map(String);
+  } catch (error) {
+    // Nothing usable saved: start with every warehouse.
+  }
+  const label = () => (chosen ? chosen.join(", ") : t("pkAllWarehouses"));
+  const has = (key) => !chosen || chosen.includes(key);
+  const toggle = (open) => {
+    if (!open && cleared) {
+      cleared = false;
+      if (dashboardData) redraw(dashboardData);
+    }
+    part("Menu").hidden = !open;
+    part("Button").setAttribute("aria-expanded", String(open));
+  };
+  // Lists the picking warehouses plus any with rows; a chosen one stays listed while it has none.
+  const render = (rowKeys, counts) => {
+    keys = [...new Set([...rowKeys, ...offeredCodes.map(warehouseKey), ...(chosen || [])])].filter(Boolean).sort();
+    const option = (key, text, checked, count) => `<label class="wh-option${key === "all" ? " wh-option-all" : ""}"><input type="checkbox" data-key="${escapeHtml(key)}"${checked ? " checked" : ""}><span>${escapeHtml(text)}</span>${count}</label>`;
+    part("Label").textContent = label();
+    part("Menu").innerHTML = option("all", t("pkAllWarehouses"), !chosen && !cleared, "") + keys.map((key) => option(key, key, !cleared && has(key), `<small>${formatNumber(Math.round(counts.get(key) || 0))}</small>`)).join("");
+  };
+  part("Button").addEventListener("click", () => toggle(part("Menu").hidden));
+  part("Menu").addEventListener("change", (event) => {
+    const box = event.target.closest("[data-key]");
+    if (!box || !dashboardData) return;
+    const { key } = box.dataset;
+    if (key === "all") {
+      cleared = !box.checked;
+      chosen = null;
+    } else {
+      const next = new Set(cleared ? [] : chosen || keys);
+      cleared = false;
+      if (box.checked) next.add(key);
+      else if (next.size > 1) next.delete(key);
+      chosen = next.size < keys.length ? keys.filter((item) => next.has(item)) : null;
+    }
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(chosen));
+    } catch (error) {
+      // Storage can be blocked; the choice then lasts until the page closes.
+    }
+    redraw(dashboardData);
+    part("Menu").querySelector(`[data-key="${key}"]`)?.focus();
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.isConnected && !event.target.closest(`#${prefix}WarehousePicker`)) toggle(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") toggle(false);
+  });
+  return { label, has, render };
 }
-
-function renderLiveWarehouses(counts) {
-  const ticked = (key) => !liveMenuCleared && (!liveFilter.warehouses || liveFilter.warehouses.includes(key));
-  $("#liveWarehouseLabel").textContent = liveWarehousesLabel();
-  $("#liveWarehouseMenu").innerHTML = `<label class="wh-option wh-option-all"><input type="checkbox" data-live-key="all"${!liveFilter.warehouses && !liveMenuCleared ? " checked" : ""}><span>${escapeHtml(t("pkAllWarehouses"))}</span></label>${liveWarehouseKeys.map((key) => `<label class="wh-option"><input type="checkbox" data-live-key="${escapeHtml(key)}"${ticked(key) ? " checked" : ""}><span>${escapeHtml(key)}</span><small>${formatNumber(counts.get(key) || 0)}</small></label>`).join("")}`;
-}
+const liveWarehouses = createWarehouseMenu("live", "liveWarehouses", (data) => renderLivePage(data));
+const carryWarehouses = createWarehouseMenu("carry", "carryWarehouses", (data) => renderCarryPage(data));
 
 // The live table's rows as last drawn, with its filters, for the Excel file.
 let liveExport = [];
@@ -3502,7 +3589,7 @@ async function exportLiveExcel() {
   // A sync can redraw the page while the Excel library loads, so the rows are taken now.
   const list = liveExport;
   const updated = followUpTime() || "";
-  const filters = [liveWarehousesLabel(), $("#liveState").selectedOptions[0]?.textContent || ""];
+  const filters = [liveWarehouses.label(), $("#liveState").selectedOptions[0]?.textContent || ""];
   const search = liveFilter.search.trim();
   button.disabled = true;
   button.classList.add("is-loading");
@@ -3546,14 +3633,12 @@ function renderLivePage(data) {
     ...idlePickers().map((row) => ({ ...row, state: row.minutes > IDLE_GONE_MINUTES ? "gone" : "idle", since: row.closed, limit: IDLE_ALERT_MINUTES })),
     ...openJobTimes().map((row) => ({ ...row, state: "job", since: row.created, limit: JOB_ALERT_MINUTES })),
   ].map((row) => ({ ...row, name: names.get(row.user) || row.user, shift: shifts.get(row.user) || "—", late: row.state !== "gone" && row.minutes >= row.limit }));
-  // A chosen warehouse stays chosen and listed while nobody is in it.
-  liveWarehouseKeys = [...new Set([...everyone.map((row) => row.key), ...offeredCodes.map(warehouseKey), ...(liveFilter.warehouses || [])])].filter(Boolean).sort();
   const counts = new Map();
   everyone.filter((row) => row.state !== "gone").forEach((row) => counts.set(row.key, (counts.get(row.key) || 0) + 1));
-  renderLiveWarehouses(counts);
+  liveWarehouses.render(everyone.map((row) => row.key), counts);
   fillSelect($("#liveState"), [["all", t("lvAll")], ["late", t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)], ["idle", t("ojIdle")], ["job", t("ojOnJob")], ["long", t("lvLongJob")], ["gone", t("lvGone")]], liveFilter.state);
   const search = liveFilter.search.trim().toLowerCase();
-  const scope = everyone.filter((row) => (!liveFilter.warehouses || liveFilter.warehouses.includes(row.key)) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
+  const scope = everyone.filter((row) => liveWarehouses.has(row.key) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
   const matches = {
     all: (row) => row.state !== "gone", idle: (row) => row.state === "idle", job: (row) => row.state === "job", gone: (row) => row.state === "gone",
     late: (row) => row.state === "idle" && row.late, long: (row) => row.state === "job" && row.late,
@@ -3827,10 +3912,10 @@ async function exportZonesNowExcel(event) {
 
 // Yesterday's plan on its own page: what was left when today began is what was picked of it today plus what is still open.
 function renderCarryPage(data) {
-  const keys = [...new Set(carryRows.map((row) => row.key))].sort();
-  if (carryWarehouse !== "all" && !keys.includes(carryWarehouse)) carryWarehouse = "all";
-  fillSelect($("#carryWarehouse"), [["all", t("pkAllWarehouses")], ...keys.map((key) => [key, key])], carryWarehouse);
-  const rows = carryRows.filter((row) => carryWarehouse === "all" || row.key === carryWarehouse);
+  const leftBy = new Map();
+  carryRows.filter((row) => row.kind === "left").forEach((row) => leftBy.set(row.key, (leftBy.get(row.key) || 0) + row.qty));
+  carryWarehouses.render(carryRows.map((row) => row.key), leftBy);
+  const rows = carryRows.filter((row) => carryWarehouses.has(row.key));
   const sum = (kind) => rows.filter((row) => row.kind === kind).reduce((total, row) => total + row.qty, 0);
   const has = carryRows.length > 0;
   $("#carryUpdated").textContent = carryRows[0]?.updated || "—";
@@ -3843,7 +3928,7 @@ function renderCarryPage(data) {
   const left = sum("left");
   const oos = sum("oos");
   const start = picked + left + oos;
-  const todayPicked = liveData ? liveData.codes.filter((code) => code !== "ALL" && (carryWarehouse === "all" || warehouseKey(code) === carryWarehouse)).reduce((total, code) => total + liveData.value("picked_qty", code), 0) : null;
+  const todayPicked = liveData ? liveData.codes.filter((code) => code !== "ALL" && carryWarehouses.has(warehouseKey(code))).reduce((total, code) => total + liveData.value("picked_qty", code), 0) : null;
   const count = (value) => formatNumber(Math.round(value));
   const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : "—");
   const kpis = [
@@ -3869,7 +3954,7 @@ function renderCarryPage(data) {
     hour.units += row.qty;
     hours.set(row.hour, hour);
   });
-  const day = rows[0]?.day.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") || "";
+  const day = carryRows[0].day.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") || "";
   $("#carryZonesSub").textContent = t("cyZonesSub").replace("{day}", day);
   const body = [...zones.values()].sort((a, b) => b.left - a.left || b.picked - a.picked).map((zone, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(zone.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(zone.key)}</td><td><b>${count(zone.left)}</b></td><td>${count(zone.picked)}</td><td>${percent(zone.picked, zone.picked + zone.left)}</td><td class="zone-people">${[...zone.people.entries()].sort((a, b) => b[1] - a[1]).map(([user, units]) => `<span class="zone-person"><strong>${escapeHtml(names.get(user) || user)}</strong><small>${escapeHtml(user)} · ${count(units)}</small></span>`).join("") || "—"}</td></tr>`).join("");
   $("#carryZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("cyLeft")}</th><th>${t("cyPicked")}</th><th>${t("cyRate")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${body || `<tr><td colspan="7" class="empty-state">${t("cyNoZones")}</td></tr>`}</tbody>`;
@@ -4064,14 +4149,12 @@ document.addEventListener("click", (event) => {
   if (!event.target.closest("#warehousePicker")) setWarehouseMenu(false);
   if (!event.target.closest("#typePicker")) setTypeMenu(false);
   if (!event.target.closest("#planWarehousePicker")) setPlanWarehouseMenu(false);
-  if (event.target.isConnected && !event.target.closest("#liveWarehousePicker")) setLiveWarehouseMenu(false);
 });
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
   setWarehouseMenu(false);
   setTypeMenu(false);
   setPlanWarehouseMenu(false);
-  setLiveWarehouseMenu(false);
 });
 // Ticking every type, or "All", clears the filter; the last ticked type cannot be unticked.
 $("#typeMenu").addEventListener("change", (event) => {
@@ -4145,6 +4228,7 @@ $("#incidentHourReportButton").addEventListener("click", generateIncidentHourRep
 $("#incidentDayReportButton").addEventListener("click", generateIncidentDayReport);
 $("#incidentExcelButton").addEventListener("click", exportIncidentsExcel);
 $("#pickerHourReportButton").addEventListener("click", generatePickerHourReport);
+$("#pickerCurrentHourButton").addEventListener("click", generateCurrentHourReport);
 $("#pickerShiftReportButton").addEventListener("click", generatePickerShiftReport);
 [["#pickerShift", "shift"], ["#pickerStatus", "status"], ["#pickerSort", "sort"]].forEach(([selector, key]) => {
   $(selector).addEventListener("change", (event) => {
@@ -4205,45 +4289,10 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   planFilter.warehouses = chosen.size && chosen.size < keys.length ? keys.filter((key) => chosen.has(key)) : null;
   renderPlanPage(dashboardData);
 });
-function setLiveWarehouseMenu(open) {
-  if (!open && liveMenuCleared) {
-    liveMenuCleared = false;
-    if (dashboardData) renderLivePage(dashboardData);
-  }
-  $("#liveWarehouseMenu").hidden = !open;
-  $("#liveWarehouseButton").setAttribute("aria-expanded", String(open));
-}
-$("#liveWarehouseButton").addEventListener("click", () => setLiveWarehouseMenu($("#liveWarehouseMenu").hidden));
-$("#liveWarehouseMenu").addEventListener("change", (event) => {
-  const box = event.target.closest("[data-live-key]");
-  if (!box || !dashboardData) return;
-  const key = box.dataset.liveKey;
-  if (key === "all") {
-    liveMenuCleared = !box.checked;
-    liveFilter.warehouses = null;
-  } else {
-    const chosen = new Set(liveMenuCleared ? [] : liveFilter.warehouses || liveWarehouseKeys);
-    liveMenuCleared = false;
-    if (box.checked) chosen.add(key);
-    else if (chosen.size > 1) chosen.delete(key);
-    liveFilter.warehouses = chosen.size < liveWarehouseKeys.length ? liveWarehouseKeys.filter((item) => chosen.has(item)) : null;
-  }
-  try {
-    localStorage.setItem("liveWarehouses", JSON.stringify(liveFilter.warehouses));
-  } catch (error) {
-    // Storage can be blocked; the choice then lasts until the page closes.
-  }
-  renderLivePage(dashboardData);
-  $(`#liveWarehouseMenu [data-live-key="${key}"]`)?.focus();
-});
 [["#liveState", "state", "change"], ["#liveSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
   liveFilter[field] = event.target.value;
   if (dashboardData) renderLivePage(dashboardData);
 }));
-$("#carryWarehouse").addEventListener("change", (event) => {
-  carryWarehouse = event.target.value;
-  if (dashboardData) renderCarryPage(dashboardData);
-});
 window.addEventListener("hashchange", () => {
   applyView();
   window.scrollTo({ top: 0 });
