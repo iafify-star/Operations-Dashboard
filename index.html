@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=70">
-    <script src="app.js?v=93" defer></script>
+    <link rel="stylesheet" href="styles.css?v=71">
+    <script src="app.js?v=94" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -344,6 +344,7 @@
               </div>
               <div class="heading-meta picker-heading-meta">
                 <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">Last site update</small><strong id="liveUpdated">—</strong></span></div>
+                <button class="report-button alert-button" id="alertButton" type="button" aria-pressed="false"><span class="report-icon">♪</span><span class="report-button-label">Alerts off</span></button>
               </div>
             </div>
             <div class="connection-banner" id="liveStale" role="status" hidden></div>
@@ -357,6 +358,11 @@
               <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
             </div>
             <div class="kpi-grid plan-kpis" id="liveKpis" aria-live="polite"></div>
+            <article class="panel plan-panel follow-panel">
+              <div class="panel-heading"><div><span class="panel-icon amber">!</span><div><h3 data-i18n="fuTitle">Who to go to now</h3><p id="followSub"></p></div></div></div>
+              <div class="follow-list" id="followList" aria-live="polite"></div>
+              <p class="picker-note" id="followNote"></p>
+            </article>
             <article class="panel picker-table-panel plan-panel">
               <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="lvTable">Pickers now</h3><p id="liveTableSub"></p></div></div>
                 <button class="report-button picker-excel-button" id="liveExcelButton" type="button" title="Download this table as an Excel file" data-i18n-title="lvExcelTitle" disabled><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">Download Excel</span></button>
@@ -364,6 +370,28 @@
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>
               <p class="picker-note" id="liveNote"></p>
             </article>
+          </section>
+
+          <section class="plan-page picker-day" id="pickerDay" aria-labelledby="pdName">
+            <div class="page-heading">
+              <div>
+                <button class="picker-back" id="pdBack" type="button"><span aria-hidden="true">←</span> <span data-i18n="ppBack">Back</span></button>
+                <h1 id="pdName">—</h1>
+                <p id="pdUser"></p>
+                <div class="picker-day-status" id="pdStatus"></div>
+              </div>
+              <div class="heading-meta picker-heading-meta">
+                <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">Last site update</small><strong id="pdUpdated">—</strong></span></div>
+              </div>
+            </div>
+            <div class="empty-state" id="pdEmpty" hidden></div>
+            <div id="pdBody" hidden>
+              <div class="kpi-grid plan-kpis" id="pdKpis"></div>
+              <article class="panel plan-panel day-panel"><div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="ppDay">The day</h3><p id="pdDaySub"></p></div></div></div><div id="pdLine"></div></article>
+              <article class="panel picker-table-panel plan-panel"><div class="panel-heading"><div><span class="panel-icon amber">⌁</span><div><h3 data-i18n="ppHours">Hour by hour</h3><p data-i18n="ppHoursSub"></p></div></div></div><div class="table-scroll"><table class="picker-table plan-table" id="pdHours"></table></div></article>
+              <article class="panel picker-table-panel plan-panel"><div class="panel-heading"><div><span class="panel-icon amber">!</span><div><h3 data-i18n="ppStops">Stops</h3><p id="pdStopsSub"></p></div></div></div><div class="table-scroll"><table class="picker-table plan-table" id="pdStops"></table></div></article>
+              <article class="panel picker-table-panel plan-panel"><div class="panel-heading"><div><span class="panel-icon amber">✓</span><div><h3 data-i18n="ppJobs">Jobs</h3><p data-i18n="ppJobsSub"></p></div></div></div><div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="pdJobs"></table></div></article>
+            </div>
           </section>
 
           <section class="plan-page carry-page" id="carry" aria-labelledby="carryTitle">
@@ -406,5 +434,6 @@
       </main>
     </div>
     <noscript><div class="noscript">يلزم تفعيل JavaScript لعرض بيانات لوحة القيادة.</div></noscript>
+    <div class="live-alert" id="liveAlert" role="alert" hidden></div>
   </body>
 </html>
