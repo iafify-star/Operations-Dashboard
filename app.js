@@ -63,7 +63,7 @@ const messages = {
     plKpiPending: "قطع لسه ما اتلقطتش", plKpiTop20: "نصيب أعلى 20 لوكيشن", plKpiBig: "لوكيشنات فيها 30 قطعة أو أكتر", plKpiBigSub: "ابدأ بيها الأول",
     plKpiZones: "الفاضل في الزونات دلوقتي", plLocationsWord: "لوكيشن", plUnitsWord: "قطعة", plZonesWord: "زون", plWarehouseSub: "قطعة لسه ما اتلقطتش", plBiggest: "أكبر لوكيشن:",
     plNone: "مفيش لوكيشنات فيها كميات فاضلة.", plNoZones: "مفيش زونات فيها شغل فاضل.", plPendingCol: "الفاضل", plRunningCol: "تراكمي", plCluster: "الكلاستر",
-    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plBatchLeft: "فاضل باتش", plMultiLeft: "فاضل مالتي", plJustStarted: "لسه بادئ", plNotPickedYet: "+{count} في الزون لسه ما لقطوش", plPickersNames: "البيكرز", plNobody: "محدش لسه",
+    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، وكل بيكر ظاهر في الزون اللي هو فيه دلوقتي بس، مع قطعه فيه من {hour}", plWorking: "شغالين", plBatchLeft: "فاضل باتش", plMultiLeft: "فاضل مالتي", plJustStarted: "لسه بادئ", plNotPickedYet: "+{count} في الزون لسه ما لقطوش", plPickersNames: "البيكرز", plNobody: "محدش لسه",
     plInProgress: "جاري تلقيطه", plShareLeft: "% من فاضل المخزن", plPickedCol: "اتلقط", plShareWorkers: "% من الشغالين", plZonesExcel: "الزونات Excel", plZonesExcelTitle: "تنزيل جدول الزونات دلوقتي في ملف Excel", plDone: "الإنجاز", plClearIn: "يخلص في", plMinutes: "دقيقة",
     rptPendingByType: "الفاضل في كل نوع بيك (Pending)", rptOfPending: "من الـ Pending", rptOosByHour: "OOS كل ساعة", rptSnapshotAt: "وقت التحديث",
     rptOosChange: "الزيادة عن اللي قبلها", rptOosEmpty: "OOS بالساعة بيتسجل مع كل تحديث للأرقام، ولسه مفيش تحديثات النهارده.",
@@ -84,6 +84,7 @@ const messages = {
     rptHourMet: "محققين من الشغالين",
     rptHourBanner: "بيانات الساعة", rptHourClosed: "الساعة دي خلصت", rptHourRunning: "الساعة دي لسه شغالة", rptHourDone: "منجز الساعة", rptHourTarget: "مستهدف الساعة",
     rptHourGap: "الفرق عن المستهدف", rptHourWorkers: "شغالين الساعة دي", rptHourPerPicker: "قطع لكل بيكر", rptVsPrevious: "عن الساعة اللي قبلها",
+    lvSortIdle: "الواقفين الأول", lvSortSlow: "الأبطأ في الجوب الأول", lvPace: "قطعة/ساعة في الجوب", lvSlowSub: "الأقل قطع في أطول وقت الأول، والجوبات أقل من {min} دقايق والواقفين في الآخر",
     lvExcelTitle: "تنزيل الجدول زي ما هو ظاهر بالفلاتر في ملف Excel", lvMinutes: "الدقايق", lvPlan: "الخطة", lvSearched: "البحث",
     rptBothTitle: "شغل النهارده وامبارح في الساعة", rptTodayWork: "خطة النهارده", rptOldWork: "خطة امبارح", rptBothWork: "الإجمالي", rptOldDay: "امبارح، طول اليوم", rptOldLeft: "امبارح، لسه فاضل", rptOldMissing: "شغل امبارح مش موجود في آخر تحديث.", rptOldNote: "↺ يعني شغل فاضل من خطة امبارح.",
     rptHourWarehouses: "كل مخزن في الساعة دي", rptRemainingNow: "الفاضل لحد دلوقتي", rptRequiredEach: "المطلوب من كل بيكر", rptHourPickers: "البيكرز اللي اشتغلوا الساعة دي", rptWarehouseZone: "المخزن / الزون", rptHiredCol: "تاريخ التعيين", rptTenureCol: "بقاله (يوم)",
@@ -314,7 +315,7 @@ const messages = {
     plKpiPending: "Units still to pick", plKpiTop20: "Share of the top 20 locations", plKpiBig: "Locations with 30+ units", plKpiBigSub: "start with these",
     plKpiZones: "Left in zones now", plLocationsWord: "locations", plUnitsWord: "units", plZonesWord: "zones", plWarehouseSub: "units still to pick", plBiggest: "Largest:",
     plNone: "No locations have units left.", plNoZones: "No zone has work left.", plPendingCol: "Left", plRunningCol: "Running", plCluster: "Cluster",
-    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plBatchLeft: "Batch left", plMultiLeft: "Multi left", plJustStarted: "just started", plNotPickedYet: "+{count} on the zone, no units picked yet", plPickersNames: "Pickers", plNobody: "Nobody yet",
+    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; each picker shows only in the zone they are on now, or were last on if idle, with their units there from {hour}", plWorking: "Working", plBatchLeft: "Batch left", plMultiLeft: "Multi left", plJustStarted: "just started", plNotPickedYet: "+{count} on the zone, no units picked yet", plPickersNames: "Pickers", plNobody: "Nobody yet",
     plInProgress: "In progress", plShareLeft: "% of WH left", plPickedCol: "Picked", plShareWorkers: "% of pickers", plZonesExcel: "Zones Excel", plZonesExcelTitle: "Download the zones-now table as Excel", plDone: "Done %", plClearIn: "Clears in", plMinutes: "min",
     rptPendingByType: "Pending by picking type", rptOfPending: "Share of pending", rptOosByHour: "OOS through the day", rptSnapshotAt: "Updated at",
     rptOosChange: "Change since previous", rptOosEmpty: "OOS by hour is recorded with every sync; there are none yet today.",
@@ -335,6 +336,7 @@ const messages = {
     rptHourMet: "Pickers on target",
     rptHourBanner: "Figures for", rptHourClosed: "This hour is closed", rptHourRunning: "This hour is still running", rptHourDone: "Picked this hour", rptHourTarget: "Target this hour",
     rptHourGap: "Gap to target", rptHourWorkers: "Pickers this hour", rptHourPerPicker: "Units per picker", rptVsPrevious: "Versus the hour before",
+    lvSortIdle: "Idle first", lvSortSlow: "Slowest job first", lvPace: "Units / hour in job", lvSlowSub: "Fewest units for the longest time first; jobs under {min} min and idle pickers come last",
     lvExcelTitle: "Download this table as shown, with its filters, as an Excel file", lvMinutes: "Minutes", lvPlan: "Plan", lvSearched: "Search",
     rptBothTitle: "Today's and yesterday's work this hour", rptTodayWork: "Today's plan", rptOldWork: "Yesterday's plan", rptBothWork: "Total picked", rptOldDay: "Yesterday's, all day", rptOldLeft: "Yesterday's, still left", rptOldMissing: "Yesterday's work is not in the last update, so this report shows today's plan only.", rptOldNote: "↺ marks work left from yesterday's plan. A picker's figure includes it; the warehouse and target tables cover today's plan only. Batch units of yesterday cannot be told apart on the site.",
     rptHourWarehouses: "Each warehouse this hour", rptRemainingNow: "Remaining now", rptRequiredEach: "Required per picker", rptHourPickers: "Pickers who worked this hour", rptWarehouseZone: "WH / Zone", rptHiredCol: "Hiring date", rptTenureCol: "Days here",
@@ -510,7 +512,14 @@ let liveData = null;
 let liveJobs = null;
 let carryRows = [];
 let liveNow = [];
-const liveFilter = { state: "all", search: "" };
+const liveFilter = { state: "all", search: "", sort: "idle" };
+try {
+  if (localStorage.getItem("liveSort") === "slow") liveFilter.sort = "slow";
+} catch (error) {
+  // Storage can be blocked: the default order is used.
+}
+// A job this young says nothing about pace yet, so it is ranked after the others.
+const PACE_MIN_MINUTES = 5;
 let liveIncidents = null;
 let liveHistory = [];
 let planLocations = null;
@@ -3604,14 +3613,14 @@ async function exportLiveExcel() {
       ...(search ? [[t("lvSearched"), search]] : []),
       [],
     ];
-    const header = ["#", t("nameCol"), t("userCol"), t("statusCol"), t("lvMinutes"), t("ojStarted"), t("warehouse"), t("ojZone"), t("pkTypeCol"), t("shiftCol"), t("ojPicked"), t("lvToday"), t("lvPlan")];
+    const header = ["#", t("nameCol"), t("userCol"), t("statusCol"), t("lvMinutes"), t("ojStarted"), t("warehouse"), t("ojZone"), t("pkTypeCol"), t("shiftCol"), t("ojPicked"), t("lvPace"), t("lvToday"), t("lvPlan")];
     const rows = list.map((row, index) => [
       index + 1, staffNames.get(staffKey(row.user)) || row.name, row.user, row.statusText, Math.round(row.minutes), row.since.slice(11, 16), row.key, row.zoneText,
-      PICKING_TYPE_SHORT[row.type] || row.type, row.shift === "—" ? "" : row.shift, row.state === "job" ? Math.round(row.picked) : "",
+      PICKING_TYPE_SHORT[row.type] || row.type, row.shift === "—" ? "" : row.shift, row.state === "job" ? Math.round(row.picked) : "", row.pace === null ? "" : Math.round(row.pace),
       typeof row.today === "number" ? Math.round(row.today) : "", row.state === "job" ? t(row.carried ? "rptOldWork" : "rptTodayWork") : "",
     ]);
     const sheet = XLSX.utils.aoa_to_sheet([...intro, header, ...rows]);
-    sheet["!cols"] = [18, 32, 15, 13, 10, 8, 11, 26, 16, 10, 12, 12, 17].map((wch) => ({ wch }));
+    sheet["!cols"] = [18, 32, 15, 13, 10, 8, 11, 26, 16, 10, 12, 13, 12, 17].map((wch) => ({ wch }));
     sheet["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: intro.length, c: 0 }, e: { r: intro.length + rows.length, c: header.length - 1 } }) };
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, "Pickers now");
@@ -3659,17 +3668,26 @@ function renderLivePage(data) {
     { state: "long", label: t("lvLongJob"), value: people("long"), sub: t("lvLongSub"), icon: "▲", accent: colors.violet },
   ];
   $("#liveKpis").innerHTML = kpis.map((metric, index) => `<article class="kpi-card" style="--accent:${metric.accent};--i:${index}"><div class="kpi-top"><span>${escapeHtml(metric.label)}</span><span class="kpi-icon">${metric.icon}</span></div><div class="kpi-value">${formatNumber(metric.value)}</div><div class="kpi-sub">${escapeHtml(metric.sub)}</div></article>`).join("");
-  liveExport = scope.filter(matches[liveFilter.state]).map((row) => ({
+  fillSelect($("#liveSort"), [["idle", t("lvSortIdle")], ["slow", t("lvSortSlow")]], liveFilter.sort);
+  $("#liveTableSub").textContent = t(liveFilter.sort === "slow" ? "lvSlowSub" : "lvTableSub").replace("{min}", PACE_MIN_MINUTES);
+  // Slowest first: fewest units per hour inside the open job, so few units over a long time comes on top;
+  // on a tie the longer time leads. Then jobs that just started, then idle pickers.
+  const pace = (row) => (row.state === "job" && row.minutes >= PACE_MIN_MINUTES ? (row.picked / row.minutes) * 60 : null);
+  const group = (row) => (row.state !== "job" ? 2 : pace(row) === null ? 1 : 0);
+  const listed = scope.filter(matches[liveFilter.state]);
+  if (liveFilter.sort === "slow") listed.sort((left, right) => group(left) - group(right) || (pace(left) ?? 0) - (pace(right) ?? 0) || right.minutes - left.minutes);
+  liveExport = listed.map((row) => ({
     ...row,
+    pace: pace(row),
     zoneText: (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / "),
     statusText: t({ job: "ojOnJob", idle: "ojIdle", gone: "lvGone" }[row.state]),
   }));
   if (!$("#liveExcelButton").classList.contains("is-loading")) $("#liveExcelButton").disabled = !liveExport.length;
   const rows = liveExport.map((row, index) => {
     const onJob = row.state === "job";
-    return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(row.statusText)}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(row.zoneText || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
+    return `<tr><td>${index + 1}</td><td><span class="picker-name"><span><strong>${escapeHtml(row.name)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.late ? "is-bad" : "is-open"}">${escapeHtml(row.statusText)}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${row.late ? "is-bad" : onJob ? "is-good" : "is-open"}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml(row.since.slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(row.zoneText || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${escapeHtml(row.shift)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${row.pace === null ? "—" : `<b>${formatNumber(Math.round(row.pace))}</b>`}</td><td>${row.today === undefined || typeof row.today === "boolean" ? "—" : formatNumber(Math.round(row.today))}</td></tr>`;
   }).join("");
-  $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="11" class="empty-state">${t(everyone.length ? "pkNoMatch" : liveData ? "lvWriting" : "ojNoSync")}</td></tr>`}</tbody>`;
+  $("#liveTable").innerHTML = `<thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("shiftCol")}</th><th>${t("ojPicked")}</th><th>${t("lvPace")}</th><th>${t("lvToday")}</th></tr></thead><tbody>${rows || `<tr><td colspan="12" class="empty-state">${t(everyone.length ? "pkNoMatch" : liveData ? "lvWriting" : "ojNoSync")}</td></tr>`}</tbody>`;
   const notes = [];
   if (people("gone")) notes.push(t("lvGoneNote").replace("{count}", formatNumber(people("gone"))));
   if (liveData && everyone.length && !liveNow.length) notes.push(t("lvOldNote"));
@@ -3788,6 +3806,19 @@ function planZoneBoard() {
     const id = `${job.user}|${job.key}|${zone}`;
     if (!jobTimes.has(id)) jobTimes.set(id, job.minutes);
   }));
+  // Where each picker is now: the zones of their open jobs, or the zone of the last job they closed.
+  // A picker who moved on is left out of the zone they came from. The older bookmark does not send this.
+  const placeNow = new Map();
+  liveNow.filter((row) => row.zone).forEach((row) => {
+    const place = placeNow.get(row.user) || { job: new Set(), idle: new Set() };
+    place[row.state === "job" ? "job" : "idle"].add(`${row.key}|${row.zone}`);
+    placeNow.set(row.user, place);
+  });
+  const idleTimes = new Map(idlePickers().map((row) => [row.user, row.minutes]));
+  const isHere = (user, id) => {
+    const place = placeNow.get(user);
+    return !place || (place.job.size ? place.job : place.idle).has(id);
+  };
   const board = new Map();
   const entry = (key, zone) => {
     const id = `${key}|${zone}`;
@@ -3807,7 +3838,7 @@ function planZoneBoard() {
     const [itemHour, user] = id.split("|");
     // The hour in progress and the one before it, so the start of an hour still shows who is on each zone.
     if (hour === null || Number(itemHour) < hour - 1) return;
-    items.filter((item) => (item.picked > 0 || item.open) && planInScope(item)).forEach((item) => {
+    items.filter((item) => (item.picked > 0 || item.open) && planInScope(item) && isHere(user, `${item.key}|${item.zone}`)).forEach((item) => {
       const zone = entry(item.key, item.zone);
       if (!zone.types.has(item.type)) zone.types.set(item.type, 0);
       const person = zone.people.get(user) || { units: 0, open: false };
@@ -3819,8 +3850,9 @@ function planZoneBoard() {
     if (!zone.people.has(job.user)) zone.people.set(job.user, { units: Math.round(job.picked), open: true });
   });
   const rows = [...board.values()].map((item) => {
-    const people = [...item.people.entries()].sort((left, right) => right[1].units - left[1].units).map(([user, person]) => ({ user, name: names.get(user) || user, units: Math.round(person.units), open: person.open, minutes: jobTimes.get(`${user}|${item.key}|${item.zone}`) ?? null }));
-    return { ...item, people, working: Math.max(people.length, item.live), leftShare: allLeft ? item.pending / allLeft : null };
+    const people = [...item.people.entries()].sort((left, right) => right[1].units - left[1].units).map(([user, person]) => ({ user, name: names.get(user) || user, units: Math.round(person.units), open: person.open, minutes: jobTimes.get(`${user}|${item.key}|${item.zone}`) ?? null, idle: placeNow.has(user) && !placeNow.get(user).job.size ? idleTimes.get(user) ?? null : null }));
+    const onJob = people.filter((person) => person.idle === null).length;
+    return { ...item, people, working: Math.max(onJob, item.live), unnamed: Math.max(0, item.live - onJob), leftShare: allLeft ? item.pending / allLeft : null };
   }).filter((item) => item.pending > 0 || item.people.length).sort((left, right) => right.pending - left.pending || right.working - left.working);
   return { rows, hour };
 }
@@ -3867,7 +3899,7 @@ function renderPlanPage(data) {
   const { rows: boardRows, hour: boardHour } = planZoneBoard();
   const boardMax = Math.max(1, ...boardRows.map((item) => item.pending));
   $("#planBoardSubtitle").textContent = t("plBoardSubtitle").replace("{hour}", boardHour === null ? "—" : `${clockHour(Math.max(0, boardHour - 1))} to now`);
-  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${formatNumber(item.batch)}</td><td>${formatNumber(item.multi)}</td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${person.units ? formatNumber(person.units) : t("plJustStarted")}</small>${person.minutes === null ? "" : `<small class="zone-time">◷ ${formatDuration(person.minutes)} ${t("ojOn")}</small>`}</span>`).join("")}${item.working > item.people.length ? `<span class="zone-nobody">${t("plNotPickedYet").replace("{count}", formatNumber(item.working - item.people.length))}</span>` : ""}${!item.working ? `<span class="zone-nobody">${t("plNobody")}</span>` : ""}</td></tr>`).join("");
+  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${formatNumber(item.batch)}</td><td>${formatNumber(item.multi)}</td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${person.units ? formatNumber(person.units) : t("plJustStarted")}</small>${person.idle !== null ? `<small class="zone-time is-idle">${t("ojIdle")} ${formatDuration(person.idle)}</small>` : person.minutes === null ? "" : `<small class="zone-time">◷ ${formatDuration(person.minutes)} ${t("ojOn")}</small>`}</span>`).join("")}${item.unnamed ? `<span class="zone-nobody">${t("plNotPickedYet").replace("{count}", formatNumber(item.unnamed))}</span>` : ""}${!item.working && !item.people.length ? `<span class="zone-nobody">${t("plNobody")}</span>` : ""}</td></tr>`).join("");
   $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("plPendingCol")}</th><th>${t("plBatchLeft")}</th><th>${t("plMultiLeft")}</th><th>${t("plShareLeft")}</th><th>${t("plWorking")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="9" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
   $("#planZonesUpdated").textContent = planZones[0]?.updated ? `${t("pkSiteUpdate")} ${planZones[0].updated}` : "";
 }
@@ -3878,7 +3910,7 @@ function planZonesNowSheet(XLSX) {
   const sheet = XLSX.utils.aoa_to_sheet([[t("plBoardTitle")], [t("pkSiteUpdate"), planZones[0]?.updated || "", "", t("plPickersNames"), hour === null ? "" : `${clockHour(Math.max(0, hour - 1))} to now`], [],
     ["#", t("icZone"), t("warehouse"), t("plPendingCol"), t("plBatchLeft"), t("plMultiLeft"), t("plShareLeft"), t("plWorking"), t("plPickersNames")],
     ...rows.map((item, index) => [index + 1, item.zone, item.key, item.pending, item.batch, item.multi, item.leftShare === null ? "" : Math.round(item.leftShare * 1000) / 1000, item.working,
-      [...item.people.map((person) => `${person.name} (${person.units || t("plJustStarted")}${person.minutes === null ? "" : `, ${formatDuration(person.minutes)} ${t("ojOn")}`})`), ...(item.working > item.people.length ? [t("plNotPickedYet").replace("{count}", item.working - item.people.length)] : [])].join(", ")])]);
+      [...item.people.map((person) => `${person.name} (${person.units || t("plJustStarted")}${person.idle !== null ? `, ${t("ojIdle")} ${formatDuration(person.idle)}` : person.minutes === null ? "" : `, ${formatDuration(person.minutes)} ${t("ojOn")}`})`), ...(item.unnamed ? [t("plNotPickedYet").replace("{count}", item.unnamed)] : [])].join(", ")])]);
   rows.forEach((_, index) => {
     const cell = sheet[`G${index + 5}`];
     if (cell && cell.t === "n") cell.z = "0%";
@@ -4288,6 +4320,15 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   else if (chosen.size > 1) chosen.delete(box.dataset.planKey);
   planFilter.warehouses = chosen.size && chosen.size < keys.length ? keys.filter((key) => chosen.has(key)) : null;
   renderPlanPage(dashboardData);
+});
+$("#liveSort").addEventListener("change", (event) => {
+  liveFilter.sort = event.target.value;
+  try {
+    localStorage.setItem("liveSort", liveFilter.sort);
+  } catch (error) {
+    // Storage can be blocked; the order then lasts until the page closes.
+  }
+  if (dashboardData) renderLivePage(dashboardData);
 });
 [["#liveState", "state", "change"], ["#liveSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
   liveFilter[field] = event.target.value;

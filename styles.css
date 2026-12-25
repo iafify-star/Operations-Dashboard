@@ -948,6 +948,8 @@ body.view-carry .page-wrap > .carry-page { display: block; }
 .zone-person strong { color: #eef3fb; font-size: 10px; font-weight: 700; }
 .zone-person small { color: var(--muted-2); font: 500 8.5px "Segoe UI", sans-serif; }
 .zone-person .zone-time { color: #ffb547; font-weight: 600; }
+.zone-person .zone-time.is-idle { color: #ff7d96; }
 .zone-nobody { color: var(--muted-2); }
 html[data-theme="light"] .zone-person .zone-time { color: #9a5b00; }
+html[data-theme="light"] .zone-person .zone-time.is-idle { color: #b4123a; }
 html[data-theme="light"] .zone-person strong { color: #18233a; }

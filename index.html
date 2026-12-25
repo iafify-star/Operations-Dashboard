@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=68">
-    <script src="app.js?v=91" defer></script>
+    <link rel="stylesheet" href="styles.css?v=69">
+    <script src="app.js?v=92" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -352,11 +352,12 @@
                 <div class="wh-menu" id="liveWarehouseMenu" hidden></div>
               </div>
               <label><span data-i18n="statusCol">Status</span><select id="liveState"></select></label>
+              <label><span data-i18n="pkSortLabel">Sort</span><select id="liveSort"></select></label>
               <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
             </div>
             <div class="kpi-grid plan-kpis" id="liveKpis" aria-live="polite"></div>
             <article class="panel picker-table-panel plan-panel">
-              <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="lvTable">Pickers now</h3><p data-i18n="lvTableSub"></p></div></div>
+              <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="lvTable">Pickers now</h3><p id="liveTableSub"></p></div></div>
                 <button class="report-button picker-excel-button" id="liveExcelButton" type="button" title="Download this table as an Excel file" data-i18n-title="lvExcelTitle" disabled><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">Download Excel</span></button>
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>
