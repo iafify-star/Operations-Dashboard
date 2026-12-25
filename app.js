@@ -84,6 +84,7 @@ const messages = {
     rptHourMet: "محققين من الشغالين",
     rptHourBanner: "بيانات الساعة", rptHourClosed: "الساعة دي خلصت", rptHourRunning: "الساعة دي لسه شغالة", rptHourDone: "منجز الساعة", rptHourTarget: "مستهدف الساعة",
     rptHourGap: "الفرق عن المستهدف", rptHourWorkers: "شغالين الساعة دي", rptHourPerPicker: "قطع لكل بيكر", rptVsPrevious: "عن الساعة اللي قبلها",
+    rptBothTitle: "شغل النهارده وامبارح في الساعة", rptTodayWork: "خطة النهارده", rptOldWork: "خطة امبارح", rptBothWork: "الإجمالي", rptOldDay: "امبارح، طول اليوم", rptOldLeft: "امبارح، لسه فاضل", rptOldMissing: "شغل امبارح مش موجود في آخر تحديث.", rptOldNote: "↺ يعني شغل فاضل من خطة امبارح.",
     rptHourWarehouses: "كل مخزن في الساعة دي", rptRemainingNow: "الفاضل لحد دلوقتي", rptRequiredEach: "المطلوب من كل بيكر", rptHourPickers: "البيكرز اللي اشتغلوا الساعة دي", rptWarehouseZone: "المخزن / الزون", rptHiredCol: "تاريخ التعيين", rptTenureCol: "بقاله (يوم)",
     rptPicked: "اتلقط", rptStopped: "اشتغلوا الساعة اللي قبلها ومظهروش الساعة دي",
     rptRunningNote: "الساعة الجارية لسه شغالة، اتعمل فيها لحد دلوقتي من",
@@ -332,6 +333,7 @@ const messages = {
     rptHourMet: "Pickers on target",
     rptHourBanner: "Figures for", rptHourClosed: "This hour is closed", rptHourRunning: "This hour is still running", rptHourDone: "Picked this hour", rptHourTarget: "Target this hour",
     rptHourGap: "Gap to target", rptHourWorkers: "Pickers this hour", rptHourPerPicker: "Units per picker", rptVsPrevious: "Versus the hour before",
+    rptBothTitle: "Today's and yesterday's work this hour", rptTodayWork: "Today's plan", rptOldWork: "Yesterday's plan", rptBothWork: "Total picked", rptOldDay: "Yesterday's, all day", rptOldLeft: "Yesterday's, still left", rptOldMissing: "Yesterday's work is not in the last update, so this report shows today's plan only.", rptOldNote: "↺ marks work left from yesterday's plan. A picker's figure includes it; the warehouse and target tables cover today's plan only. Batch units of yesterday cannot be told apart on the site.",
     rptHourWarehouses: "Each warehouse this hour", rptRemainingNow: "Remaining now", rptRequiredEach: "Required per picker", rptHourPickers: "Pickers who worked this hour", rptWarehouseZone: "WH / Zone", rptHiredCol: "Hiring date", rptTenureCol: "Days here",
     rptPicked: "Picked", rptStopped: "Worked the hour before but not this hour",
     rptRunningNote: "The hour in progress is still running; picked so far from",
@@ -513,6 +515,9 @@ let planZones = [];
 let pickerZones = new Map();
 let staffHired = new Map();
 let staffNames = new Map();
+let staffShifts = new Map();
+// Marks units and zones of yesterday's plan in the hourly report.
+const CARRY_MARK = "↺";
 
 // The key the sheet matches users with: "mak00213aba@…" and the attendance ID "Mak00213A" both become "mak213".
 function staffKey(user) {
@@ -529,11 +534,14 @@ function parseStaff(rows) {
   const dateAt = header.indexOf("hiring_date");
   const nameAt = header.indexOf("Employee Name");
   const hired = new Map();
+  const shiftAt = header.indexOf("Shift");
   staffNames = new Map();
+  staffShifts = new Map();
   if (keyAt < 0 || dateAt < 0) return hired;
   rows.slice(1).forEach((row) => {
     const key = textAt(row, keyAt);
     const text = textAt(row, dateAt);
+    if (key && shiftAt >= 0 && textAt(row, shiftAt) && !staffShifts.has(key)) staffShifts.set(key, textAt(row, shiftAt));
     if (key && nameAt >= 0 && textAt(row, nameAt)) staffNames.set(key, textAt(row, nameAt).split(/\s+/).slice(0, 2).join(" "));
     const dayFirst = text.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     const iso = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : dayFirst ? `${dayFirst[3]}-${dayFirst[2].padStart(2, "0")}-${dayFirst[1].padStart(2, "0")}` : "";
@@ -1623,6 +1631,22 @@ function reportHourChoice(view) {
   return capped[capped.length - 1] ?? closed[closed.length - 1] ?? view.hours[view.hours.length - 1] ?? null;
 }
 
+// Yesterday's plan picked in one hour of today, per picker: units, zones and types, for the page's warehouses and types.
+function carriedInHour(hour, keys) {
+  const people = new Map();
+  carryRows.filter((row) => row.kind === "picked" && row.hour === hour && (!keys || keys.includes(row.key)) && (!pickerFilter.types || pickerFilter.types.includes(row.type))).forEach((row) => {
+    const person = people.get(row.user) || { user: row.user, units: 0, zones: new Map(), types: new Map(), keys: new Set() };
+    const short = row.zone.replace(/^STOCK-S-/i, "");
+    const zone = short.startsWith(`${row.key}-`) ? short.slice(row.key.length + 1) : short;
+    person.units += row.qty;
+    person.zones.set(zone, (person.zones.get(zone) || 0) + row.qty);
+    person.types.set(row.type, (person.types.get(row.type) || 0) + row.qty);
+    person.keys.add(row.key);
+    people.set(row.user, person);
+  });
+  return people;
+}
+
 // One hour in full: what was picked against target, each warehouse, who worked and who fell short.
 function buildHourReportDocument(data) {
   const view = pickerProductivity(data, { allHours: true });
@@ -1649,19 +1673,32 @@ function buildHourReportDocument(data) {
   const cellAt = (picker) => (index >= 0 ? picker.cells[index] : null);
   // Fewest units first across every shift and picking type, so the pickers who need a word are at the top.
   // Every picker in this report is held to the same fixed hourly target.
-  const metHour = (cell) => cell.picked >= PICKER_HOUR_TARGET;
-  const worked = pickers.filter((picker) => cellAt(picker)?.picked > 0).sort((left, right) => cellAt(left).picked - cellAt(right).picked);
-  const stopped = previous ? pickers.filter((picker) => picker.cells[index - 1]?.picked > 0 && !(cellAt(picker)?.picked > 0)) : [];
-  const workers = worked.length;
+  const metHour = (units) => units >= PICKER_HOUR_TARGET;
+  // Work left from yesterday's plan counts toward the picker's hour as well, and carries its own mark.
+  const carried = carriedInHour(hour, keys);
+  const userOf = (picker) => picker.user.toLowerCase().split("@")[0];
+  const carriedBy = (picker) => Math.round(carried.get(userOf(picker))?.units || 0);
+  const pickedToday = pickers.filter((picker) => cellAt(picker)?.picked > 0);
+  const known = new Set(pickedToday.map(userOf));
+  const onlyCarried = [...carried.values()].filter((person) => Math.round(person.units) > 0 && !known.has(person.user)).map((person) => {
+    const picker = pickers.find((item) => userOf(item) === person.user) || { user: person.user, name: staffNames.get(staffKey(person.user)) || "", shift: shiftLabel(staffShifts.get(staffKey(person.user))) };
+    return { ...picker, warehouse: [...person.keys].join(" / "), hourCell: { picked: 0, types: new Map(), open: running } };
+  });
+  const hourCell = (picker) => picker.hourCell || cellAt(picker);
+  const hourTotal = (picker) => hourCell(picker).picked + carriedBy(picker);
+  const worked = [...pickedToday, ...onlyCarried].sort((left, right) => hourTotal(left) - hourTotal(right));
+  const stopped = previous ? pickers.filter((picker) => picker.cells[index - 1]?.picked > 0 && !(cellAt(picker)?.picked > 0) && !carriedBy(picker)) : [];
+  const workers = pickedToday.length;
+  const carriedUnits = Math.round(sum([...carried.values()], (person) => person.units));
 
   const statItems = [
     [t("rptHourDone"), formatNumber(line.done), colors.green],
     [t("rptHourTarget"), line.target ? formatNumber(line.target) : "—", colors.blue],
     [t("rptHourGap"), line.target && !running ? signed(line.done - line.target) : "—", line.done >= line.target ? colors.teal : colors.red],
     [t("pkRate"), line.target ? percent(line.done, line.target) : "—", line.done >= line.target ? colors.teal : colors.red],
-    [t("rptHourWorkers"), formatNumber(workers), colors.violet],
-    [t("rptHourPerPicker"), workers ? formatNumber(line.done / workers) : "—", colors.amber],
-    [t("rptHourMet"), running ? "—" : `${worked.filter((picker) => metHour(cellAt(picker))).length} / ${worked.length}`, colors.green],
+    [t("rptHourWorkers"), formatNumber(worked.length), colors.violet],
+    [t("rptHourPerPicker"), worked.length ? formatNumber((line.done + carriedUnits) / worked.length) : "—", colors.amber],
+    [t("rptHourMet"), running ? "—" : `${worked.filter((picker) => metHour(hourTotal(picker))).length} / ${worked.length}`, colors.green],
     [t("rptVsPrevious"), previous ? `${signed(line.done - previous.done)}` : "—", previous && line.done < previous.done ? colors.red : colors.green],
   ];
 
@@ -1682,7 +1719,7 @@ function buildHourReportDocument(data) {
 
   // Each picking type's part of the hour, from the pickers who worked it.
   const byType = new Map();
-  worked.forEach((picker) => cellAt(picker).types?.forEach((units, type) => {
+  pickedToday.forEach((picker) => cellAt(picker).types?.forEach((units, type) => {
     const entry = byType.get(type) || { units: 0, pickers: 0 };
     entry.units += units;
     entry.pickers += 1;
@@ -1698,7 +1735,8 @@ function buildHourReportDocument(data) {
   const person = (picker) => ({ html: `<span class="report-person"><b>${escapeHtml(picker.name || picker.user)}</b><small>${escapeHtml(picker.user)}</small></span>` });
   // The warehouse with the zones under it; three at most, so a picker who moved a lot keeps the row short.
   const placeAt = (picker, at) => {
-    const zones = pickerZonesAt(picker, at, keys);
+    const old = at === hour ? [...(carried.get(userOf(picker))?.zones || new Map()).entries()].filter(([, units]) => Math.round(units) > 0).sort((left, right) => right[1] - left[1]).map(([zone]) => `${CARRY_MARK} ${zone}`) : [];
+    const zones = [...(picker.hourCell ? [] : pickerZonesAt(picker, at, keys)), ...old];
     if (!zones.length) return picker.warehouse;
     const shown = `${zones.slice(0, 3).join(" · ")}${zones.length > 3 ? ` +${zones.length - 3}` : ""}`;
     return { html: `<span class="report-person"><b>${escapeHtml(picker.warehouse)}</b><small dir="ltr">${escapeHtml(shown)}</small></span>` };
@@ -1741,12 +1779,15 @@ function buildHourReportDocument(data) {
     : `<p class="report-footnote">${escapeHtml(t("rptOosEmpty"))}</p>`;
 
   const pickerLine = (picker, position) => {
-    const cell = cellAt(picker);
+    const cell = hourCell(picker);
+    const total = hourTotal(picker);
+    const old = carriedBy(picker);
+    const types = addTypes(addTypes(new Map(), cell.types), old ? carried.get(userOf(picker)).types : null);
     const tenure = pickerTenure(picker, data.date);
     return [String(position + 1), person(picker), tenure ? { html: `<bdi dir="ltr">${escapeHtml(tenure.date)}</bdi>` } : "—", tenure ? formatNumber(tenure.days) : "—",
-      placeAt(picker, hour), picker.shift, typeLabel(cell.types), { html: `<b>${formatNumber(cell.picked)}</b>` },
-      formatNumber(PICKER_HOUR_TARGET), percent(cell.picked, PICKER_HOUR_TARGET),
-      cell.open ? reportPill(t("hourOpen"), "muted") : status(metHour(cell))];
+      placeAt(picker, hour), picker.shift || "—", typeLabel(types), { html: `<span class="report-person"><b>${formatNumber(total)}</b>${old ? `<small class="report-carry">${CARRY_MARK} ${formatNumber(old)}</small>` : ""}</span>` },
+      formatNumber(PICKER_HOUR_TARGET), percent(total, PICKER_HOUR_TARGET),
+      cell.open ? reportPill(t("hourOpen"), "muted") : status(metHour(total))];
   };
   const workedTable = reportDataTable({
     headers: ["#", t("nameCol"), t("rptHiredCol"), t("rptTenureCol"), t("rptWarehouseZone"), t("shiftCol"), t("pkTypeCol"), t("rptPicked"), t("pkRequired"), t("pkRate"), t("statusCol")],
@@ -1760,6 +1801,19 @@ function buildHourReportDocument(data) {
     })}</section>`
     : "";
 
+  // The hour split by plan day, per warehouse, with what is still left of yesterday's.
+  const carryIn = (kind, key, at = null) => sum(carryRows.filter((row) => row.kind === kind && row.key === key && (at === null || row.hour === at) && (!pickerFilter.types || kind === "oos" || pickerFilter.types.includes(row.type))), (row) => row.qty);
+  const splitLine = (label, today, old, oldDay, left) => [label, formatNumber(today), { html: `<b class="report-carry">${formatNumber(old)}</b>` }, { html: `<b>${formatNumber(today + old)}</b>` }, formatNumber(oldDay), formatNumber(left)];
+  const splitKeys = [...new Set([...view.warehouses.map((item) => item.key), ...carryRows.map((row) => row.key)])].filter((key) => key && (!keys || keys.includes(key)));
+  const splitData = splitKeys.map((key) => [key, view.warehouses.find((item) => item.key === key)?.units.get(hour) || 0, Math.round(carryIn("picked", key, hour)), Math.round(carryIn("picked", key)), Math.round(carryIn("left", key))]).filter((row) => row.slice(1).some((value) => value > 0));
+  const splitTotal = (position) => sum(splitData, (row) => row[position]);
+  const splitTable = carryRows.length
+    ? reportDataTable({
+      headers: [t("warehouse"), t("rptTodayWork"), `${CARRY_MARK} ${t("rptOldWork")}`, t("rptBothWork"), `${CARRY_MARK} ${t("rptOldDay")}`, `${CARRY_MARK} ${t("rptOldLeft")}`],
+      rows: splitData.map((row) => splitLine(...row)),
+      foot: splitData.length > 1 ? splitLine(t("overallTotal"), line.done, carriedUnits, splitTotal(3), splitTotal(4)) : null,
+    })
+    : `<p class="report-footnote">${escapeHtml(t("rptOldMissing"))}</p>`;
   const openLine = lines.find((item) => item.open && item.hour !== hour);
   const runningNote = openLine ? `<p class="report-footnote">${escapeHtml(`${t("rptRunningNote")} ${formatHour(openLine.hour)}: ${formatNumber(openLine.done)}`)}</p>` : "";
   const hourText = hour === null ? "—" : `${formatHour(hour)} – ${formatHour(nextHour)}`;
@@ -1774,14 +1828,16 @@ function buildHourReportDocument(data) {
     </header>
     ${banner}
     <section class="report-block"><h2>${escapeHtml(t("reportKpiSection"))}</h2><div class="report-stats report-stats-4">${statItems.map(([label, value, accent]) => reportStat(label, value, accent)).join("")}</div></section>
+    <section class="report-block"><h2>${escapeHtml(t("rptBothTitle"))}</h2>${splitTable}</section>
     <section class="report-block"><h2>${escapeHtml(t("rptHourWarehouses"))}</h2>${warehouseTable}</section>
     ${typeTable ? `<section class="report-block"><h2>${escapeHtml(t("rptByType"))}</h2>${typeTable}</section>` : ""}
     ${pendingTable ? `<section class="report-block"><h2>${escapeHtml(t("rptPendingByType"))}</h2>${pendingTable}</section>` : ""}
     <section class="report-block"><h2>${escapeHtml(t("rptOosByHour"))}</h2>${oosTable}</section>
     ${stoppedBlock}
-    <section class="report-block"><h2>${escapeHtml(`${t("rptHourPickers")} (${workers})`)}</h2>${workedTable}</section>
+    <section class="report-block"><h2>${escapeHtml(`${t("rptHourPickers")} (${worked.length})`)}</h2>${workedTable}</section>
     ${runningNote}
     ${footnoteLines(t("rptNote"))}
+    ${carryRows.length ? footnoteLines(t("rptOldNote")) : ""}
     ${footnoteLines(t("rptPickerTargetNote").replace("{target}", formatNumber(PICKER_HOUR_TARGET)))}
     <footer class="report-foot"><span>noon minutes · ${escapeHtml(heading)} · ${escapeHtml(hourText)}</span><span>${escapeHtml(t("designCredit"))}</span></footer>
   </div>`;
@@ -2158,6 +2214,17 @@ function numberReportPages(pdf) {
 const REPORT_MARGIN_MM = [6, 5.78125, 9.2, 5.78125];
 let reportBusy = false;
 
+// Wraps each section title in a box that reaches over the table's header and first row, so a page
+// break never leaves a title alone at the foot of a page.
+function keepTitlesWithTables(root) {
+  root.querySelectorAll(".report-block > h2").forEach((title) => {
+    const box = document.createElement("div");
+    box.className = "report-keep";
+    title.before(box);
+    box.append(title);
+  });
+}
+
 async function exportReport({ buttonSelector, labelKey, buildDocument, filename, pagebreak }) {
   const button = $(buttonSelector);
   if (!dashboardData || reportBusy || !button) return;
@@ -2171,6 +2238,7 @@ async function exportReport({ buttonSelector, labelKey, buildDocument, filename,
   if (label) label.textContent = t("reportPreparing");
   container.innerHTML = buildDocument(dashboardData);
   if (locale === "ar") keepReportSpaces(container);
+  if (pagebreak?.avoid?.includes(".report-keep")) keepTitlesWithTables(container);
   try {
     const html2pdf = await ensurePdfLibrary();
     await html2pdf().set({
@@ -2235,7 +2303,7 @@ function generatePickerHourReport() {
     labelKey: "pkHourReport",
     buildDocument: buildHourReportDocument,
     filename: `noon-picking-hour-${reportStamp()}-${hour === null ? "latest" : `${String(hour).padStart(2, "0")}00`}.pdf`,
-    pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".report-stats", ".report-block h2", ".report-footnote", ".report-hour-banner"] },
+    pagebreak: { mode: ["css", "legacy"], avoid: ["tr", ".report-stats", ".report-keep", ".report-footnote", ".report-hour-banner"] },
   });
 }
 

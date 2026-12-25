@@ -879,6 +879,7 @@ html[data-theme="light"] .live-pill { background: #e2f6e9; color: #1c7a3e; }
 }
 .report-person { display: grid; line-height: 1.25; }
 .report-person small { color: #74839a; font-size: 7.5px; font-weight: 500; }
+.report-carry, .report-person small.report-carry { color: #b45309; font-weight: 700; }
 
 /* Incident Reported: the picker page's problems section. */
 .incidents-section { margin-top: 30px; }
@@ -934,6 +935,10 @@ body.view-carry .page-wrap > .carry-page { display: block; }
 .report-hourly .report-workers th, .report-hourly .report-workers td { padding-inline: 4px; font-size: 8px; }
 .report-hourly .report-workers td:nth-child(3), .report-hourly .report-workers td:nth-child(4) { white-space: nowrap; color: #46536c; }
 .report-hourly .report-workers .report-person small { white-space: nowrap; }
+.report-keep { padding-bottom: 80px; margin-bottom: -80px; }
+/* Long zone and type lists wrap, so the table never runs past the page. */
+.report-hourly .report-workers td:nth-child(5) .report-person small { max-width: 150px; margin-inline: auto; white-space: normal; }
+.report-hourly .report-workers td:nth-child(7) { max-width: 100px; white-space: normal; }
 
 /* Plan zones board: every picker on the zone, one per line. */
 .zone-people { min-width: 220px; white-space: normal; }
