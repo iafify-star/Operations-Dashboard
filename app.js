@@ -93,6 +93,9 @@ const messages = {
     pkExcel: "تنزيل Excel", pkExcelTitle: "تنزيل جدول البيكرز زي ما هو ظاهر بالفلاتر في ملف Excel", pkExcelFailed: "تعذر تجهيز ملف Excel، جرّب تاني.",
     pkRemainingTitle: "الفاضل في كل مخزن", pkRemainingSub: "المتبقي من المطلوب ومين شغال دلوقتي، دوس على المخزن عشان تفلتر عليه",
     pkOfRequired: "من", pkPerActive: "على كل بيكر شغال", pkNoneActive: "مفيش حد شغال الساعة دي", pkFrom: "من الساعة", pkTo: "إلى الساعة",
+    pkTeamReport: "إنتاجية التيم", pkTeamReportTitle: "تنزيل PDF بإنتاجية كل واحد في كل ساعة وإجمالي التيم",
+    rptTeamHeading: "إنتاجية التيم بالساعة", rptTeamByHour: "التيم كل ساعة", rptTeamPeople: "الناس كل ساعة", rptTeamAvg: "متوسط الساعة", rptTeamTotal: "إجمالي التيم",
+    rptTeamNote: "الأخضر وصل {target} قطعة في الساعة والأحمر أقل. الترتيب من الأقل في متوسط الساعة للأعلى، والمتوسط على الساعات اللي اشتغلها وخلصت.", rptTeamOldNote: "الأرقام فيها شغل فاضل من خطة امبارح. قطع الباتش بتاعة امبارح مش بتتفصل على الموقع.",
     pkCurrentHour: "الساعة لحد دلوقتي", pkCurrentHourTitle: "تنزيل الساعة الجارية من أولها لحد آخر تحديث من الموقع",
     pkHourReport: "تقرير الساعة", pkHourReportTitle: "تنزيل تقرير آخر ساعة خلصت: المنجز والشغالين واللي محتاجين متابعة",
     pkShiftReport: "تقرير آخر الشيفت", pkShiftReportTitle: "تنزيل تقرير الشيفت حسب الفترة والمخزن والشيفت المختارين",
@@ -345,6 +348,9 @@ const messages = {
     pkExcel: "Download Excel", pkExcelTitle: "Download the picker table as shown, with its filters, as an Excel file", pkExcelFailed: "The Excel file could not be prepared. Please try again.",
     pkRemainingTitle: "Remaining by warehouse", pkRemainingSub: "What is left of the plan and who is working now; click a warehouse to filter",
     pkOfRequired: "of", pkPerActive: "per active picker", pkNoneActive: "nobody working this hour", pkFrom: "From", pkTo: "To",
+    pkTeamReport: "Team PDF", pkTeamReportTitle: "Download each person's units hour by hour, with the team's totals",
+    rptTeamHeading: "Team productivity by hour", rptTeamByHour: "Team, hour by hour", rptTeamPeople: "People, hour by hour", rptTeamAvg: "Avg / hour", rptTeamTotal: "Team total",
+    rptTeamNote: "Green reached {target} units in the hour, red fell short, grey is the hour in progress. Listed from the lowest average to the highest; the average covers finished hours with picks.", rptTeamOldNote: "Figures include work left from yesterday's plan. Batch units of yesterday cannot be told apart on the site.",
     pkCurrentHour: "This hour so far", pkCurrentHourTitle: "Download the hour in progress, from its start to the last site update",
     pkHourReport: "Hourly report", pkHourReportTitle: "Download the last finished hour: output, who worked and who needs follow-up",
     pkShiftReport: "End of shift", pkShiftReportTitle: "Download the shift report for the selected hours, warehouse and shift",
@@ -1868,6 +1874,96 @@ function buildHourReportDocument(data, { current = false } = {}) {
   </div>`;
 }
 
+// People only: each picker's units in every hour of the page's range, and the team's total per hour.
+// Work left from yesterday's plan counts, as it does in the hourly report.
+function buildTeamReportDocument(data) {
+  const view = pickerProductivity(data, { allHours: true });
+  const span = currentHourSpan(view);
+  const keys = selectedKeys();
+  const inRange = (hour) => (pickerFilter.from === null || hour >= pickerFilter.from) && (pickerFilter.to === null || hour <= pickerFilter.to);
+  const isOpen = (hour) => hour === span.hour && !span.over;
+  const userOf = (picker) => picker.user.toLowerCase().split("@")[0];
+  const sum = (items, pick) => items.reduce((total, item) => total + pick(item), 0);
+
+  const people = new Map();
+  pickerScope(view, { keys }).forEach((picker) => {
+    const units = new Map();
+    picker.cells.forEach((cell, index) => { if (cell?.picked) units.set(view.hours[index], cell.picked); });
+    people.set(userOf(picker), { user: picker.user, name: picker.name, shiftKey: picker.shiftKey, places: new Set(picker.warehouses || [picker.warehouse]), units });
+  });
+  let hasOld = false;
+  [...new Set(carryRows.filter((row) => row.kind === "picked").map((row) => row.hour))].filter((hour) => hour !== null && inRange(hour)).forEach((hour) => {
+    carriedInHour(hour, keys).forEach((old) => {
+      // Kept unrounded, so the team's totals agree with the hourly report.
+      const units = old.units;
+      if (!Math.round(units)) return;
+      const person = people.get(old.user) || { user: old.user, name: staffNames.get(staffKey(old.user)) || "", shiftKey: String(staffShifts.get(staffKey(old.user)) || "").toLowerCase(), places: new Set(), units: new Map() };
+      old.keys.forEach((key) => person.places.add(key));
+      person.units.set(hour, (person.units.get(hour) || 0) + units);
+      people.set(old.user, person);
+      hasOld = true;
+    });
+  });
+
+  const team = [...people.values()].filter((person) => pickerFilter.shift === "all" || person.shiftKey === pickerFilter.shift).map((person) => {
+    const worked = [...person.units].filter(([hour]) => inRange(hour));
+    const closed = worked.filter(([hour]) => !isOpen(hour));
+    return { ...person, units: new Map(worked), total: sum(worked, ([, units]) => units), average: closed.length ? sum(closed, ([, units]) => units) / closed.length : null };
+  }).filter((person) => person.total > 0)
+    .sort((left, right) => (left.average ?? Infinity) - (right.average ?? Infinity) || left.total - right.total);
+  const hours = [...new Set(team.flatMap((person) => [...person.units.keys()]))].sort((left, right) => left - right);
+
+  const hit = (units, hour) => ({ html: `<span class="report-hit is-${units >= PICKER_HOUR_TARGET ? "good" : isOpen(hour) ? "open" : "bad"}"><b>${formatNumber(units)}</b></span>` });
+  const teamAt = hours.map((hour) => {
+    const units = team.map((person) => person.units.get(hour) || 0).filter(Boolean);
+    return { hour, total: sum(units, (value) => value), pickers: units.length, met: units.filter((value) => value >= PICKER_HOUR_TARGET).length };
+  });
+  const closedAt = teamAt.filter((line) => !isOpen(line.hour));
+  const closedShifts = sum(closedAt, (line) => line.pickers);
+  const teamAverage = closedShifts ? formatNumber(sum(closedAt, (line) => line.total) / closedShifts) : "—";
+  const grandTotal = formatNumber(sum(teamAt, (line) => line.total));
+  const hourName = (hour) => `${formatHour(hour)} – ${isOpen(hour) && span.until ? span.until : formatHour((hour + 1) % 24)}`;
+  const teamTable = reportDataTable({
+    headers: [t("time"), t("rptHourWorkers"), t("rptPicked"), t("rptHourPerPicker"), t("rptHourMet")],
+    rows: teamAt.map((line) => [hourName(line.hour), formatNumber(line.pickers), { html: `<b>${formatNumber(line.total)}</b>` }, hit(line.total / line.pickers, line.hour), `${line.met} / ${line.pickers}`]),
+    foot: [t("rptTeamTotal"), formatNumber(team.length), grandTotal, teamAverage, `${sum(teamAt, (line) => line.met)} / ${sum(teamAt, (line) => line.pickers)}`],
+    current: teamAt.findIndex((line) => isOpen(line.hour)),
+  });
+  // Many hour columns leave no room for "04:00", so the label drops the minutes.
+  const hourLabel = (hour) => (hours.length > 10 ? String(hour).padStart(2, "0") : formatHour(hour));
+  const peopleTable = reportDataTable({
+    headers: ["#", t("nameCol"), t("warehouseShort"), t("shiftCol"), ...hours.map(hourLabel), t("totalShort"), t("rptTeamAvg")],
+    rows: team.map((person, position) => [
+      String(position + 1), { html: `<span class="report-person"><b>${escapeHtml(person.name || person.user)}</b><small>${escapeHtml(person.user)}</small></span>` },
+      { html: [...person.places].sort().map((place) => escapeHtml(place)).join("<br>") }, shiftLabel(person.shiftKey),
+      ...hours.map((hour) => (person.units.has(hour) ? hit(person.units.get(hour), hour) : "")),
+      { html: `<b>${formatNumber(person.total)}</b>` }, person.average === null ? "—" : hit(person.average, null),
+    ]),
+    foot: ["", t("rptTeamTotal"), "", "", ...teamAt.map((line) => formatNumber(line.total)), grandTotal, teamAverage],
+    className: "report-team",
+  });
+
+  const now = new Date();
+  const issuedAt = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  const heading = t("rptTeamHeading");
+  const last = hours[hours.length - 1];
+  const period = hours.length ? `${formatHour(hours[0])} – ${isOpen(last) && span.until ? span.until : formatHour((last + 1) % 24)}` : "—";
+  const chip = (label, value, key = false) => `<div class="report-chip${key ? " is-key" : ""}"><small>${escapeHtml(label)}</small><strong>${escapeHtml(value)}</strong></div>`;
+  const chips = `${chip(t("reportDateLabel"), data.date || t("unknownDate"))}${chip(t("rptPeriod"), period, true)}${chip(t("rptWarehouse"), selectionLabel())}${chip(t("rptShift"), pickerFilter.shift === "all" ? t("pkAllShifts") : shiftLabel(pickerFilter.shift))}${chip(t("pkTypeCol"), typesLabel())}${chip(t("reportIssuedLabel"), issuedAt)}`;
+  return `<div class="report-doc report-hourly report-productivity" lang="${locale}" dir="${locale === "en" ? "ltr" : "rtl"}">
+    <header class="report-head">
+      <img src="assets/noon-minutes-logo.png" alt="noon minutes">
+      <div class="report-head-copy"><strong>noon minutes</strong><h1>${escapeHtml(heading)}</h1></div>
+      <div class="report-chips">${chips}</div>
+    </header>
+    <section class="report-block"><h2>${escapeHtml(t("rptTeamByHour"))}</h2>${teamTable}</section>
+    <section class="report-block"><h2>${escapeHtml(`${t("rptTeamPeople")} (${team.length})`)}</h2>${peopleTable}</section>
+    ${footnoteLines(t("rptTeamNote").replace("{target}", formatNumber(PICKER_HOUR_TARGET)))}
+    ${hasOld ? footnoteLines(t("rptTeamOldNote")) : ""}
+    <footer class="report-foot"><span>noon minutes · ${escapeHtml(heading)}</span><span>${escapeHtml(t("designCredit"))}</span></footer>
+  </div>`;
+}
+
 // Incident reports: "hour" lists every report in the last finished hour; "day" sums the page's hour range.
 function buildIncidentReportDocument(data, mode) {
   const hourMode = mode === "hour";
@@ -2250,6 +2346,36 @@ function keepTitlesWithTables(root) {
   });
 }
 
+// Splits a long table at each page end and repeats its header, so the hour columns stay readable on every page.
+const REPORT_PAGE_PX = 1065;
+function repeatTableHeaders(root) {
+  const page = root.firstElementChild;
+  root.querySelectorAll("table.report-team").forEach((first) => {
+    const headHeight = first.tHead.offsetHeight;
+    const footHeight = first.tFoot?.offsetHeight || 0;
+    const rows = [...first.tBodies[0].rows].map((row) => ({ row, height: row.getBoundingClientRect().height }));
+    // The spare pixels cover the small difference between this layout and the one the PDF is drawn from.
+    const limit = REPORT_PAGE_PX - 24;
+    let used = ((first.getBoundingClientRect().top - page.getBoundingClientRect().top) % REPORT_PAGE_PX) + headHeight;
+    let table = first;
+    rows.forEach(({ row, height }, index) => {
+      const needed = height + (index === rows.length - 1 ? footHeight : 0);
+      if (used + needed > limit && index) {
+        const next = first.cloneNode(false);
+        next.append(first.tHead.cloneNode(true), document.createElement("tbody"));
+        const pageEnd = document.createElement("div");
+        pageEnd.className = "html2pdf__page-break";
+        table.after(pageEnd, next);
+        if (table.tFoot) next.append(table.tFoot);
+        table = next;
+        used = headHeight;
+      }
+      if (table !== first) table.tBodies[0].append(row);
+      used += height;
+    });
+  });
+}
+
 async function exportReport({ buttonSelector, labelKey, buildDocument, filename, pagebreak }) {
   const button = $(buttonSelector);
   if (!dashboardData || reportBusy || !button) return;
@@ -2264,6 +2390,7 @@ async function exportReport({ buttonSelector, labelKey, buildDocument, filename,
   container.innerHTML = buildDocument(dashboardData);
   if (locale === "ar") keepReportSpaces(container);
   if (pagebreak?.avoid?.includes(".report-keep")) keepTitlesWithTables(container);
+  repeatTableHeaders(container);
   try {
     const html2pdf = await ensurePdfLibrary();
     await html2pdf().set({
@@ -2334,10 +2461,10 @@ function generatePickerHourReport() {
   });
 }
 
-// The hour in progress so far. The figures are read again first, so the report runs to the latest sync.
-async function generateCurrentHourReport() {
-  const button = $("#pickerCurrentHourButton");
-  if (!dashboardData || reportBusy || button.disabled) return undefined;
+// Reads the figures again before a report that runs to the latest sync; false when the button is not free.
+async function refreshForReport(selector, labelKey) {
+  const button = $(selector);
+  if (!dashboardData || reportBusy || button.disabled) return false;
   const label = button.querySelector(".report-button-label");
   button.disabled = true;
   button.classList.add("is-loading");
@@ -2345,10 +2472,27 @@ async function generateCurrentHourReport() {
   try {
     await loadDashboard();
   } finally {
-    label.textContent = t("pkCurrentHour");
+    label.textContent = t(labelKey);
     button.disabled = false;
     button.classList.remove("is-loading");
   }
+  return true;
+}
+
+async function generateTeamReport() {
+  if (!await refreshForReport("#pickerTeamReportButton", "pkTeamReport")) return undefined;
+  return exportReport({
+    buttonSelector: "#pickerTeamReportButton",
+    labelKey: "pkTeamReport",
+    buildDocument: buildTeamReportDocument,
+    filename: `noon-team-productivity-${reportStamp()}.pdf`,
+    pagebreak: HOUR_REPORT_BREAKS,
+  });
+}
+
+// The hour in progress so far.
+async function generateCurrentHourReport() {
+  if (!await refreshForReport("#pickerCurrentHourButton", "pkCurrentHour")) return undefined;
   const { hour, until } = currentHourSpan(pickerProductivity(dashboardData, { allHours: true }));
   const start = hour === null ? "latest" : `${String(hour).padStart(2, "0")}00`;
   return exportReport({
@@ -4261,6 +4405,7 @@ $("#incidentDayReportButton").addEventListener("click", generateIncidentDayRepor
 $("#incidentExcelButton").addEventListener("click", exportIncidentsExcel);
 $("#pickerHourReportButton").addEventListener("click", generatePickerHourReport);
 $("#pickerCurrentHourButton").addEventListener("click", generateCurrentHourReport);
+$("#pickerTeamReportButton").addEventListener("click", generateTeamReport);
 $("#pickerShiftReportButton").addEventListener("click", generatePickerShiftReport);
 [["#pickerShift", "shift"], ["#pickerStatus", "status"], ["#pickerSort", "sort"]].forEach(([selector, key]) => {
   $(selector).addEventListener("change", (event) => {

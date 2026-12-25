@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=69">
-    <script src="app.js?v=92" defer></script>
+    <link rel="stylesheet" href="styles.css?v=70">
+    <script src="app.js?v=93" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -85,6 +85,7 @@
                 <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">آخر تحديث من الموقع</small><strong id="pickersUpdated">—</strong></span></div>
                 <button class="report-button report-button-hourly" id="pickerHourReportButton" type="button" title="تنزيل تقرير بالمنجز كل ساعة والفاضل في كل مخزن" data-i18n-title="pkHourReportTitle"><span class="report-icon">◷</span><span class="report-button-label" data-i18n="pkHourReport">تقرير الساعة</span></button>
                 <button class="report-button report-button-hourly" id="pickerCurrentHourButton" type="button" title="Download the hour in progress" data-i18n-title="pkCurrentHourTitle"><span class="report-icon">◔</span><span class="report-button-label" data-i18n="pkCurrentHour">This hour so far</span></button>
+                <button class="report-button" id="pickerTeamReportButton" type="button" title="Download each person's units hour by hour" data-i18n-title="pkTeamReportTitle"><span class="report-icon">⤓</span><span class="report-button-label" data-i18n="pkTeamReport">Team PDF</span></button>
                 <button class="report-button" id="pickerShiftReportButton" type="button" title="تنزيل تقرير الشيفت حسب الفترة والمخزن والشيفت المختارين" data-i18n-title="pkShiftReportTitle"><span class="report-icon">⤓</span><span class="report-button-label" data-i18n="pkShiftReport">تقرير آخر الشيفت</span></button>
               </div>
             </div>

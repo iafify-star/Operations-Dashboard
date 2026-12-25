@@ -942,6 +942,18 @@ body.view-carry .page-wrap > .carry-page { display: block; }
 .report-hourly .report-workers td:nth-child(5) .report-person small { max-width: 150px; margin-inline: auto; white-space: normal; }
 .report-hourly .report-workers td:nth-child(7) { max-width: 100px; white-space: normal; }
 
+/* Team report: people against hours, up to a full day of narrow hour columns. */
+.report-hourly .report-team { table-layout: fixed; }
+.report-hourly .report-team th, .report-hourly .report-team td { padding: 3px 1px; font-size: 8px; }
+.report-hourly .report-team th:first-child { width: 20px; }
+.report-hourly .report-team td:nth-child(3) { font-size: 7.5px; line-height: 1.2; }
+.report-hourly .report-team tfoot td:nth-child(n+5) { font-size: 6.5px; letter-spacing: -.2px; }
+.report-hourly .report-team th:nth-child(2) { width: 104px; }
+.report-hourly .report-team td:nth-child(2) { padding-inline-start: 5px; text-align: start; }
+.report-hourly .report-team th:nth-child(3) { width: 34px; }
+.report-hourly .report-team th:nth-child(4) { width: 42px; }
+.report-hourly .report-team th:nth-last-child(2), .report-hourly .report-team th:last-child { width: 36px; }
+
 /* Plan zones board: every picker on the zone, one per line. */
 .zone-people { min-width: 220px; white-space: normal; }
 .zone-person { display: inline-grid; margin: 2px 10px 2px 0; vertical-align: top; }
