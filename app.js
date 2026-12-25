@@ -14,6 +14,10 @@ const LIVE_HISTORY_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/exp
 const PLAN_LOCATIONS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=793953273`;
 const LIVE_PLAN_ZONES_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1541166215`;
 // Units per picker, hour and zone, so the hourly report can say where each picker worked.
+// Yesterday's plan: what was picked of it today and what is left.
+const LIVE_CARRY_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=640251225`;
+// Every picker with a job today: the job open now, or when the last one closed.
+const LIVE_NOW_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=640251226`;
 const LIVE_PICKER_ZONES_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=1482975610`;
 // The attendance list (Staff tab), for each picker's hiring date.
 const STAFF_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=210810005`;
@@ -48,6 +52,7 @@ const messages = {
     pkTimeFilter: "فلتر الوقت",
     plZoneTotalsTitle: "الزونات: كام لوكيشن وكام قطعة فاضلة", plZoneTotalsSubtitle: "كل زون فيه كام لوكيشن لسه فيه كمية، ومجموع الفاضل، مترتب من الأكبر",
     plZoneLocations: "لوكيشنات فيها كمية", plLiveLeft: "الفاضل دلوقتي (لايف)", plBiggestCol: "أكبر لوكيشن", plBiggestQty: "فاضل في أكبر لوكيشن",
+    navCarry: "شغل امبارح", cyEyebrow: "مرحّل", cyMain: "شغل", cyAccent: "امبارح", cyIntro: "اللي فضل من خطة امبارح، واتبك منه كام النهارده، ولسه فاضل كام.", cyStart: "فاضل من امبارح", cyStartSub: "من خطة {plan} قطعة", cyDone: "اتبك منه النهارده", cyDoneSub: "{pct} من اللي كان فاضل", cyLeft: "لسه فاضل", cyLeftSub: "غير {oos} قطعة OOS", cyAll: "إجمالي بيك النهارده", cyAllSub: "{today} من خطة النهارده + {carry} من امبارح", cyZones: "شغل امبارح بالزون", cyZonesSub: "خطة {day}، الأكبر الأول", cyPicked: "اتبك النهارده", cyRate: "النسبة", cyHours: "شغل امبارح بالساعة", cyHoursSub: "اتبك كام من خطة امبارح كل ساعة", cyNoSync: "لسه مفيش أرقام لشغل امبارح النهارده.", cyNoZones: "مفيش حاجة فضلت من امبارح.", cyNoHours: "لسه ما اتبكش حاجة من شغل امبارح.", cyNote: "جوبات الباتش مالهاش يوم خطة على الموقع، فمش محسوبة هنا.",
     navPlan: "خطة البيك", plEyebrow: "خطة التجهيز", plHeadingMain: "خطة", plHeadingAccent: "البيك", plIntro: "اللوكيشنات اللي فيها أكبر كمية لسه ما اتلقطتش، ابدأ بيها عشان تخلص البيك بدري.",
     plUpdated: "آخر تحديث للوكيشنات", plExcel: "الخطة Excel", plExcelTitle: "تنزيل الخطة في ملف Excel", plLimit: "العدد", plAll: "الكل", plSearch: "ابحث بالزون أو اللوكيشن…",
     plByWarehouse: "الفاضل في اللوكيشنات حسب المخزن", plByWarehouseSub: "دوس على المخزن عشان تشوف لوكيشناته بس", plTableTitle: "أعلى اللوكيشنات في الكمية اللي لسه ما اتلقطتش",
@@ -57,13 +62,14 @@ const messages = {
     plKpiPending: "قطع لسه ما اتلقطتش", plKpiTop20: "نصيب أعلى 20 لوكيشن", plKpiBig: "لوكيشنات فيها 30 قطعة أو أكتر", plKpiBigSub: "ابدأ بيها الأول",
     plKpiZones: "الفاضل في الزونات دلوقتي", plLocationsWord: "لوكيشن", plUnitsWord: "قطعة", plZonesWord: "زون", plWarehouseSub: "قطعة لسه ما اتلقطتش", plBiggest: "أكبر لوكيشن:",
     plNone: "مفيش لوكيشنات فيها كميات فاضلة.", plNoZones: "مفيش زونات فيها شغل فاضل.", plPendingCol: "الفاضل", plRunningCol: "تراكمي", plCluster: "الكلاستر",
-    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plJustStarted: "لسه بادئ", plNotPickedYet: "+{count} في الزون لسه ما لقطوش", plPickersNames: "البيكرز", plNobody: "محدش لسه",
+    plBoardTitle: "الزونات: الفاضل ومين شغال فيها", plBoardSubtitle: "الأكبر فاضل الأول. الفاضل من Zone Level View، والأسامي هي اللي لقطت في الزون من {hour} مع قطعهم", plWorking: "شغالين", plBatchLeft: "فاضل باتش", plMultiLeft: "فاضل مالتي", plJustStarted: "لسه بادئ", plNotPickedYet: "+{count} في الزون لسه ما لقطوش", plPickersNames: "البيكرز", plNobody: "محدش لسه",
     plInProgress: "جاري تلقيطه", plShareLeft: "% من فاضل المخزن", plPickedCol: "اتلقط", plShareWorkers: "% من الشغالين", plZonesExcel: "الزونات Excel", plZonesExcelTitle: "تنزيل جدول الزونات دلوقتي في ملف Excel", plDone: "الإنجاز", plClearIn: "يخلص في", plMinutes: "دقيقة",
     rptPendingByType: "الفاضل في كل نوع بيك (Pending)", rptOfPending: "من الـ Pending", rptOosByHour: "OOS كل ساعة", rptSnapshotAt: "وقت التحديث",
     rptOosChange: "الزيادة عن اللي قبلها", rptOosEmpty: "OOS بالساعة بيتسجل مع كل تحديث للأرقام، ولسه مفيش تحديثات النهارده.",
     icTitle: "مشاكل التجهيز (Incident Reported)", icSubtitle: "البلاغات اللي البيكرز عملوها في Minutes Central، بنفس فلاتر المخازن ونوع البيك والوقت اللي فوق",
     icHourReport: "مشاكل الساعة", icHourReportTitle: "تنزيل تقرير مشاكل آخر ساعة خلصت بكل بلاغاتها", icDayReport: "مشاكل اليوم", icDayReportTitle: "تنزيل تقرير إجمالي مشاكل اليوم",
     icExcel: "البلاغات Excel", icExcelTitle: "تنزيل كل البلاغات بكل تفاصيلها في ملف Excel", icByWarehouse: "المشاكل في كل مخزن", icByWarehouseSub: "عدد البلاغات والقطع وكل سبب",
+    ojTitle: "متابعة البيكرز", ojSub: "وقت آخر تحديث ({time}): مين واقف وبقاله قد إيه، وبعده اللي في جوب", ojOnJob: "في جوب", ojIdle: "واقف", ojIdleLong: "واقف {min}+ دقيقة", ojCarried: "شغل امبارح", ojStarted: "من", ojTime: "المدة", ojPicked: "لقط في الجوب", ojPace: "قطع / ساعة", ojZone: "الزون", ojNone: "مفيش جوب مفتوح فيه قطع في آخر تحديث.", ojNoSync: "لسه مفيش تحديث النهارده.", ojMissing: "+{count} بيكر كمان عندهم جوب مفتوح لسه من غير ولا قطعة.", ojOn: "في الجوب",
     pkByHour: "البيك كل ساعة", pkByHourSub: "القطع اللي اتلقطت كل ساعة في المخازن والأنواع والساعات المختارة", pkByHourPickers: "البيكرز", pkByHourUnits: "القطع", pkByHourTarget: "التارجت", pkByHourRate: "التحقيق", pkByHourPerPicker: "قطع / بيكر",
     icByHour: "المشاكل كل ساعة", icByHourSub: "البلاغات حسب ساعة التبليغ", icByType: "المشاكل حسب نوع البيك", icTopLocations: "أكتر اللوكيشنات", icTopSkus: "أكتر المنتجات",
     icTopPickers: "أكتر البيكرز في البلاغات", icTopSub: "أعلى 10 في القطع المتخطاة", icReports: "بلاغات", icReportsSub: "عدد مرات التبليغ", icUnits: "قطع متخطاة",
@@ -293,6 +299,7 @@ const messages = {
     pkTimeFilter: "Time filter",
     plZoneTotalsTitle: "Zones: locations and units left", plZoneTotalsSubtitle: "How many locations in each zone still hold units, and how many units, largest first",
     plZoneLocations: "Locations with units", plLiveLeft: "Left now (live)", plBiggestCol: "Biggest location", plBiggestQty: "Left in biggest location",
+    navCarry: "Yesterday's work", cyEyebrow: "Carried over", cyMain: "Yesterday's", cyAccent: "work", cyIntro: "What was left of yesterday's plan, how much of it was picked today, and what is still open.", cyStart: "Left from yesterday", cyStartSub: "of a {plan} unit plan", cyDone: "Picked today from it", cyDoneSub: "{pct} of what was left", cyLeft: "Still to pick", cyLeftSub: "{oos} more are out of stock", cyAll: "Total picked today", cyAllSub: "{today} from today's plan + {carry} from yesterday's", cyZones: "Yesterday's work by zone", cyZonesSub: "Plan of {day}, picked today and still left, biggest left first", cyPicked: "Picked today", cyRate: "Done", cyHours: "Yesterday's work picked by hour", cyHoursSub: "Units of yesterday's plan picked in each hour of today", cyNoSync: "No numbers for yesterday's work yet today. They come with the updated bookmark on Minutes Central.", cyNoZones: "Nothing was left of yesterday's plan.", cyNoHours: "Nothing from yesterday's plan has been picked today yet.", cyNote: "Batch jobs carry no plan day on the site, so batch units of yesterday picked today are not counted here.",
     navPlan: "Picking plan", plEyebrow: "Picking plan", plHeadingMain: "Picking", plHeadingAccent: "plan", plIntro: "The locations holding the most units still to pick; start with them to finish picking early.",
     plUpdated: "Locations updated", plExcel: "Plan Excel", plExcelTitle: "Download the plan as an Excel file", plLimit: "Show", plAll: "All", plSearch: "Search zone or location…",
     plByWarehouse: "Units left in locations by warehouse", plByWarehouseSub: "Click a warehouse to see only its locations", plTableTitle: "Locations with the most units still to pick",
@@ -302,13 +309,14 @@ const messages = {
     plKpiPending: "Units still to pick", plKpiTop20: "Share of the top 20 locations", plKpiBig: "Locations with 30+ units", plKpiBigSub: "start with these",
     plKpiZones: "Left in zones now", plLocationsWord: "locations", plUnitsWord: "units", plZonesWord: "zones", plWarehouseSub: "units still to pick", plBiggest: "Largest:",
     plNone: "No locations have units left.", plNoZones: "No zone has work left.", plPendingCol: "Left", plRunningCol: "Running", plCluster: "Cluster",
-    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plJustStarted: "just started", plNotPickedYet: "+{count} on the zone, no units picked yet", plPickersNames: "Pickers", plNobody: "Nobody yet",
+    plBoardTitle: "Zones: what is left and who is on it", plBoardSubtitle: "Biggest left first. Left is from Zone Level View; names are the pickers who picked in the zone from {hour}, with their units", plWorking: "Working", plBatchLeft: "Batch left", plMultiLeft: "Multi left", plJustStarted: "just started", plNotPickedYet: "+{count} on the zone, no units picked yet", plPickersNames: "Pickers", plNobody: "Nobody yet",
     plInProgress: "In progress", plShareLeft: "% of WH left", plPickedCol: "Picked", plShareWorkers: "% of pickers", plZonesExcel: "Zones Excel", plZonesExcelTitle: "Download the zones-now table as Excel", plDone: "Done %", plClearIn: "Clears in", plMinutes: "min",
     rptPendingByType: "Pending by picking type", rptOfPending: "Share of pending", rptOosByHour: "OOS through the day", rptSnapshotAt: "Updated at",
     rptOosChange: "Change since previous", rptOosEmpty: "OOS by hour is recorded with every sync; there are none yet today.",
     icTitle: "Picking incidents (Incident Reported)", icSubtitle: "Reports pickers raised in Minutes Central, with the warehouse, picking type and time filters above",
     icHourReport: "Hour incidents", icHourReportTitle: "Download every incident in the last finished hour", icDayReport: "Day incidents", icDayReportTitle: "Download the incident summary for the day",
     icExcel: "Incidents Excel", icExcelTitle: "Download every incident with all its details as an Excel file", icByWarehouse: "Incidents by warehouse", icByWarehouseSub: "Reports, units and each reason",
+    ojTitle: "Live picker follow-up", ojSub: "At the last site update ({time}): who has no job open and for how long, then who is on a job", ojOnJob: "On job", ojIdle: "Idle", ojIdleLong: "Idle {min}+ min", ojCarried: "yesterday's work", ojStarted: "Since", ojTime: "For", ojPicked: "Picked in job", ojPace: "Units / hour", ojZone: "Zone", ojNone: "No open jobs with units picked in the last update.", ojNoSync: "No site update yet today. Press the bookmark on Minutes Central to load the open jobs.", ojMissing: "The site counts {count} more active pickers. Jobs with no units picked yet are not in the data, so their names and times cannot be shown.", ojOn: "on job",
     pkByHour: "Picking by hour", pkByHourSub: "Units picked each hour in the chosen warehouses, types and hours", pkByHourPickers: "Pickers", pkByHourUnits: "Picked units", pkByHourTarget: "Target", pkByHourRate: "Achieved %", pkByHourPerPicker: "Units / picker",
     icByHour: "Incidents by hour", icByHourSub: "Reports by the hour they were raised", icByType: "Incidents by picking type", icTopLocations: "Top locations", icTopSkus: "Top products",
     icTopPickers: "Pickers with most reports", icTopSub: "Top 10 by skipped units", icReports: "Reports", icReportsSub: "times an incident was raised", icUnits: "Skipped units",
@@ -492,6 +500,9 @@ let refreshTimer;
 let dashboardData;
 let liveData = null;
 let liveJobs = null;
+let carryRows = [];
+let liveNow = [];
+let carryWarehouse = "all";
 let liveIncidents = null;
 let liveHistory = [];
 let planLocations = null;
@@ -593,6 +604,30 @@ function parsePlanZones(rows, dayKey) {
   }));
 }
 
+function parseLiveNow(rows, dayKey) {
+  const header = (rows[0] || []).map((cell) => String(cell ?? "").trim());
+  const at = (name) => header.indexOf(name);
+  if (at("state") < 0 || at("since") < 0) return [];
+  const text = (row, name) => textAt(row, at(name)).replace(/^'/, "");
+  const list = rows.slice(1).filter((row) => text(row, "date_key") === dayKey && text(row, "picker")).map((row) => ({
+    user: text(row, "picker").toLowerCase().split("@")[0], key: warehouseKey(text(row, "warehouse")), zone: text(row, "zone"), type: text(row, "picking_type"),
+    carried: text(row, "plan_day") !== dayKey, state: text(row, "state"), created: text(row, "since"), picked: parseNumber(text(row, "picked")), today: parseNumber(text(row, "picked_today")), updated: text(row, "updated_at"),
+  }));
+  // The older bookmark does not send this tab; once it has synced after it, the tab is behind and is not used.
+  return liveData && list.length && list[0].updated >= liveData.updated.slice(11, 16) ? list : [];
+}
+
+function parseCarry(rows, dayKey) {
+  const header = (rows[0] || []).map((cell) => String(cell ?? "").trim());
+  const at = (name) => header.indexOf(name);
+  if (at("kind") < 0 || at("qty") < 0) return [];
+  const text = (row, name) => textAt(row, at(name)).replace(/^'/, "");
+  return rows.slice(1).filter((row) => text(row, "date_key") === dayKey).map((row) => ({
+    kind: text(row, "kind"), day: text(row, "plan_day"), hour: parseNumber(text(row, "hour")), user: text(row, "picker").toLowerCase().split("@")[0],
+    key: warehouseKey(text(row, "warehouse")), zone: text(row, "zone"), type: text(row, "picking_type"), qty: parseNumber(text(row, "qty")), updated: text(row, "updated_at"),
+  }));
+}
+
 // Reads today's LiveJobs rows (the sheet's own date sits next to "today_key" in the header row).
 function parseLiveJobs(rows) {
   const header = (rows[0] || []).map((cell) => String(cell ?? "").trim());
@@ -605,7 +640,66 @@ function parseLiveJobs(rows) {
     .filter((row) => textAt(row, day) === today && textAt(row, picker))
     .map((row) => ({ hour: parseNumber(textAt(row, hour)), user: textAt(row, picker), warehouse: textAt(row, warehouse), type: textAt(row, type), picked: parseNumber(textAt(row, picked)) }))
     .filter((row) => row.picked > 0);
-  return list.length ? { rows: list, today } : null;
+  return list.length ? { rows: list, today, open: parseOpenJobs(rows, header, today), lastClosed: parseLastClosed(rows, header, today) } : null;
+}
+
+// Each picker's last closed job today, with the units they picked all day.
+function parseLastClosed(rows, header, today) {
+  const at = (name) => header.indexOf(name);
+  const people = new Map();
+  if (at("job_closed_at") < 0) return [];
+  rows.slice(1).filter((row) => textAt(row, at("date_key")) === today && textAt(row, at("picker"))).forEach((row) => {
+    const user = textAt(row, at("picker")).toLowerCase().split("@")[0];
+    const person = people.get(user) || { user, closed: "", today: 0 };
+    person.today += parseNumber(textAt(row, at("picked_qty")));
+    const closed = textAt(row, at("job_closed_at"));
+    if (closed > person.closed) Object.assign(person, { closed, key: warehouseKey(textAt(row, at("warehouse"))), type: textAt(row, at("picking_type")), zone: "" });
+    people.set(user, person);
+  });
+  return [...people.values()].filter((person) => person.closed);
+}
+
+// Jobs still open at the last sync, one entry each. A job has a row per hour it ran, so its units are added up.
+function parseOpenJobs(rows, header, today) {
+  const at = (name) => header.indexOf(name);
+  const jobs = new Map();
+  if (["job_nr", "job_created_at", "job_closed_at"].some((name) => at(name) < 0)) return [];
+  rows.slice(1).forEach((row) => {
+    const id = textAt(row, at("job_nr"));
+    if (!id || !textAt(row, at("picker")) || textAt(row, at("job_closed_at"))) return;
+    const job = jobs.get(id) || { user: textAt(row, at("picker")).toLowerCase().split("@")[0], key: warehouseKey(textAt(row, at("warehouse"))), type: textAt(row, at("picking_type")), created: textAt(row, at("job_created_at")), picked: 0, today: false };
+    job.picked += parseNumber(textAt(row, at("picked_qty")));
+    job.today = job.today || textAt(row, at("date_key")) === today;
+    jobs.set(id, job);
+  });
+  return [...jobs.values()].filter((job) => job.today);
+}
+
+const stampMinutes = (text) => {
+  const parts = String(text || "").match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+  return parts ? Date.UTC(parts[1], parts[2] - 1, parts[3], parts[4], parts[5]) / 60000 : null;
+};
+
+function formatDuration(minutes) {
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)}h ${String(minutes % 60).padStart(2, "0")}m`;
+}
+
+// Open jobs with how long each has run, counted to the last site update: a job may have closed since, so not to now.
+// The job's zone is where the picker picked that type in the latest synced hour; it can be more than one.
+function openJobTimes() {
+  const asOf = stampMinutes(liveData?.updated);
+  if (asOf === null) return [];
+  if (liveNow.length) return liveNow.filter((row) => row.state === "job" && stampMinutes(row.created) !== null)
+    .map((row) => ({ ...row, minutes: Math.max(0, asOf - stampMinutes(row.created)), zones: row.zone ? [row.zone] : [] })).sort((left, right) => right.minutes - left.minutes);
+  if (!liveJobs) return [];
+  const hours = [...pickerZones.keys()].map((key) => Number(key.split("|")[0]));
+  const hour = hours.length ? Math.max(...hours) : null;
+  return liveJobs.open.map((job) => {
+    const start = stampMinutes(job.created);
+    const minutes = start === null ? null : Math.max(0, asOf - start);
+    const zones = [...new Set((pickerZones.get(`${hour}|${job.user}`) || []).filter((item) => item.key === job.key && item.type === job.type).map((item) => item.zone))];
+    return { ...job, minutes, zones };
+  }).filter((job) => job.minutes !== null).sort((left, right) => right.minutes - left.minutes);
 }
 
 // Today's snapshots from the LiveHistory tab, oldest first.
@@ -3215,6 +3309,7 @@ function renderPickersPage(data, { animate = true } = {}) {
   $("#pickerTable").innerHTML = `${head}<tbody>${body || `<tr><td colspan="${10 + hours.length}" class="empty-state">${t(inScope.length ? "pkNoMatch" : "pkNoData")}</td></tr>`}</tbody>`;
   $("#pickerCount").textContent = `${list.length} ${t("pkOf")} ${inScope.length} ${t("pkShowing")}`;
   $("#pickersUpdated").textContent = data.siteUpdatedAt || data.date || "—";
+  renderOpenJobs(data);
   renderPickingHours(data);
   renderIncidents(data);
 }
@@ -3265,6 +3360,58 @@ function incidentTotals(items) {
 function topReason(group) {
   const [reason] = [...group.reasons.entries()].sort((left, right) => right[1] - left[1])[0] || [];
   return reason ? reasonLabel(reason) : "—";
+}
+
+// Names by username without the domain, from the sheet's list and then from the pickers working today.
+function shortNames(data) {
+  const names = new Map([...pickerNames(data)].map(([user, name]) => [user.split("@")[0], name]));
+  pickerProductivity(data, { allHours: true }).pickers.forEach((picker) => { if (picker.name) names.set(picker.user.toLowerCase().split("@")[0], picker.name); });
+  return names;
+}
+
+// Pickers with no job open now. After three hours without one the picker is taken to have finished for the day.
+const IDLE_ALERT_MINUTES = 15;
+const JOB_ALERT_MINUTES = 60;
+const IDLE_GONE_MINUTES = 180;
+function idlePickers() {
+  const asOf = stampMinutes(liveData?.updated);
+  if (asOf === null) return [];
+  let list;
+  if (liveNow.length) list = liveNow.filter((row) => row.state === "idle").map((row) => ({ ...row, closed: row.created }));
+  else {
+    const busy = new Set(openJobTimes().map((job) => job.user));
+    list = (liveJobs?.lastClosed || []).filter((row) => !busy.has(row.user));
+  }
+  return list.map((row) => ({ ...row, minutes: Math.max(0, asOf - (stampMinutes(row.closed) ?? -Infinity)) })).filter((row) => row.minutes <= IDLE_GONE_MINUTES).sort((left, right) => right.minutes - left.minutes);
+}
+
+// Who is on a job right now and for how long. It is a picture of the last update, so the hour filter does not apply.
+function renderOpenJobs(data) {
+  const keys = selectedKeys();
+  const types = pickerFilter.types;
+  const shown = (job) => (!keys || keys.includes(job.key)) && (!types || types.includes(job.type));
+  const jobs = openJobTimes().filter(shown);
+  const idle = idlePickers().filter(shown);
+  const names = shortNames(data);
+  $("#openJobsSub").textContent = t("ojSub").replace("{time}", liveData?.updated.slice(11, 16) || "—");
+  // Idle the longest first, as they need someone to act; then the open jobs, longest first.
+  const late = (minutes, limit) => (minutes >= limit ? "is-bad" : "is-good");
+  const line = (row, state) => {
+    const onJob = state === "job";
+    const zone = (row.zones || [row.zone]).filter(Boolean).map((name) => name.replace(/^STOCK-S-/i, "")).join(" / ");
+    const limit = onJob ? JOB_ALERT_MINUTES : IDLE_ALERT_MINUTES;
+    return `<td><span class="picker-name"><span><strong>${escapeHtml(names.get(row.user) || row.user)}</strong><small>${escapeHtml(row.user)}</small></span></span></td><td><span class="picker-pill ${onJob ? "is-good" : row.minutes >= limit ? "is-bad" : "is-open"}">${t(onJob ? "ojOnJob" : "ojIdle")}</span>${row.carried && onJob ? ` <small>${t("ojCarried")}</small>` : ""}</td><td><span class="picker-pill ${late(row.minutes, limit)}">${formatDuration(row.minutes)}</span></td><td>${escapeHtml((onJob ? row.created : row.closed).slice(11, 16))}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(zone || "—")}</td><td>${escapeHtml(PICKING_TYPE_SHORT[row.type] || row.type)}</td><td>${onJob ? formatNumber(Math.round(row.picked)) : "—"}</td><td>${onJob && row.minutes >= 5 ? formatNumber(Math.round((row.picked / row.minutes) * 60)) : "—"}</td>`;
+  };
+  const lines = [...idle.map((row) => line(row, "idle")), ...jobs.map((row) => line(row, "job"))];
+  $("#openJobsCount").innerHTML = lines.length ? `<span class="picker-pill is-good">${t("ojOnJob")} ${formatNumber(new Set(jobs.map((job) => job.user)).size)}</span> <span class="picker-pill is-open">${t("ojIdle")} ${formatNumber(idle.length)}</span> <span class="picker-pill is-bad">${t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)} ${formatNumber(idle.filter((row) => row.minutes >= IDLE_ALERT_MINUTES).length)}</span>` : "";
+  $("#openJobs").innerHTML = lines.length
+    ? `<table class="picker-summary"><thead><tr><th>#</th><th>${t("pkPicker")}</th><th>${t("statusCol")}</th><th>${t("ojTime")}</th><th>${t("ojStarted")}</th><th>${t("warehouseShort")}</th><th>${t("ojZone")}</th><th>${t("pkTypeCol")}</th><th>${t("ojPicked")}</th><th>${t("ojPace")}</th></tr></thead><tbody>${lines.map((cells, index) => `<tr><td>${index + 1}</td>${cells}</tr>`).join("")}</tbody></table>`
+    : `<div class="empty-state">${t(liveJobs && liveData ? "ojNone" : "ojNoSync")}</div>`;
+  // The site counts every active picker, but the synced jobs only hold those with units, so say how many are missing.
+  const active = liveData && !types && !liveNow.length ? liveData.codes.filter((code) => code !== "ALL" && (!keys || keys.includes(warehouseKey(code)))).reduce((sum, code) => sum + liveData.value("active_pickers", code), 0) : 0;
+  const missing = active - new Set(jobs.map((job) => job.user)).size;
+  $("#openJobsNote").hidden = missing <= 0;
+  $("#openJobsNote").textContent = missing > 0 ? t("ojMissing").replace("{count}", formatNumber(missing)) : "";
 }
 
 // Picking by hour, laid out like the incidents table: pickers, units, the rolled target, and units per picking type.
@@ -3374,10 +3521,15 @@ function planZoneBoard() {
   const hour = hours.length ? Math.max(...hours) : null;
   const names = new Map();
   if (dashboardData) pickerProductivity(dashboardData, { allHours: true }).pickers.forEach((picker) => names.set(picker.user.toLowerCase().split("@")[0], picker.name || picker.fullName || picker.user));
+  const jobTimes = new Map();
+  openJobTimes().forEach((job) => job.zones.forEach((zone) => {
+    const id = `${job.user}|${job.key}|${zone}`;
+    if (!jobTimes.has(id)) jobTimes.set(id, job.minutes);
+  }));
   const board = new Map();
   const entry = (key, zone) => {
     const id = `${key}|${zone}`;
-    if (!board.has(id)) board.set(id, { key, zone, types: new Map(), pending: 0, live: 0, people: new Map() });
+    if (!board.has(id)) board.set(id, { key, zone, types: new Map(), pending: 0, batch: 0, multi: 0, live: 0, people: new Map() });
     return board.get(id);
   };
   planZones.filter(planInScope).forEach((zone) => {
@@ -3385,6 +3537,9 @@ function planZoneBoard() {
     item.pending += zone.pending;
     item.live += zone.pickers;
     item.types.set(zone.type, (item.types.get(zone.type) || 0) + zone.pending + zone.inProgress);
+    // Left split by picking type: batch (dynamic and static together) and multi store.
+    if (String(zone.type).startsWith("batch")) item.batch += zone.pending;
+    else item.multi += zone.pending;
   });
   pickerZones.forEach((items, id) => {
     const [itemHour, user] = id.split("|");
@@ -3397,8 +3552,12 @@ function planZoneBoard() {
       zone.people.set(user, { units: person.units + item.picked, open: person.open || item.open });
     });
   });
+  if (liveNow.length) openJobTimes().map((job) => ({ ...job, location: "" })).filter((job) => job.zone && planInScope(job)).forEach((job) => {
+    const zone = entry(job.key, job.zone);
+    if (!zone.people.has(job.user)) zone.people.set(job.user, { units: Math.round(job.picked), open: true });
+  });
   const rows = [...board.values()].map((item) => {
-    const people = [...item.people.entries()].sort((left, right) => right[1].units - left[1].units).map(([user, person]) => ({ user, name: names.get(user) || user, units: Math.round(person.units), open: person.open }));
+    const people = [...item.people.entries()].sort((left, right) => right[1].units - left[1].units).map(([user, person]) => ({ user, name: names.get(user) || user, units: Math.round(person.units), open: person.open, minutes: jobTimes.get(`${user}|${item.key}|${item.zone}`) ?? null }));
     return { ...item, people, working: Math.max(people.length, item.live), leftShare: allLeft ? item.pending / allLeft : null };
   }).filter((item) => item.pending > 0 || item.people.length).sort((left, right) => right.pending - left.pending || right.working - left.working);
   return { rows, hour };
@@ -3446,8 +3605,8 @@ function renderPlanPage(data) {
   const { rows: boardRows, hour: boardHour } = planZoneBoard();
   const boardMax = Math.max(1, ...boardRows.map((item) => item.pending));
   $("#planBoardSubtitle").textContent = t("plBoardSubtitle").replace("{hour}", boardHour === null ? "—" : `${clockHour(Math.max(0, boardHour - 1))} to now`);
-  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td>${escapeHtml(typeLabel(item.types))}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${person.units ? formatNumber(person.units) : t("plJustStarted")}</small></span>`).join("")}${item.working > item.people.length ? `<span class="zone-nobody">${t("plNotPickedYet").replace("{count}", formatNumber(item.working - item.people.length))}</span>` : ""}${!item.working ? `<span class="zone-nobody">${t("plNobody")}</span>` : ""}</td></tr>`).join("");
-  $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("pkTypeCol")}</th><th>${t("plPendingCol")}</th><th>${t("plShareLeft")}</th><th>${t("plWorking")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="8" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
+  const zoneRows = boardRows.slice(0, planFilter.limit).map((item, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(item.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(item.key)}</td><td class="plan-qty"><span class="plan-bar"><b>${formatNumber(item.pending)}</b><i style="width:${Math.max(4, Math.round((item.pending / boardMax) * 90))}px"></i></span></td><td>${formatNumber(item.batch)}</td><td>${formatNumber(item.multi)}</td><td>${item.leftShare === null ? "—" : `${Math.round(item.leftShare * 100)}%`}</td><td><b>${formatNumber(item.working)}</b></td><td class="zone-people">${item.people.map((person) => `<span class="zone-person"><strong>${escapeHtml(person.name)}</strong><small>${escapeHtml(person.user)} · ${person.units ? formatNumber(person.units) : t("plJustStarted")}</small>${person.minutes === null ? "" : `<small class="zone-time">◷ ${formatDuration(person.minutes)} ${t("ojOn")}</small>`}</span>`).join("")}${item.working > item.people.length ? `<span class="zone-nobody">${t("plNotPickedYet").replace("{count}", formatNumber(item.working - item.people.length))}</span>` : ""}${!item.working ? `<span class="zone-nobody">${t("plNobody")}</span>` : ""}</td></tr>`).join("");
+  $("#planZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("plPendingCol")}</th><th>${t("plBatchLeft")}</th><th>${t("plMultiLeft")}</th><th>${t("plShareLeft")}</th><th>${t("plWorking")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${zoneRows || `<tr><td colspan="9" class="empty-state">${t("plNoZones")}</td></tr>`}</tbody>`;
   $("#planZonesUpdated").textContent = planZones[0]?.updated ? `${t("pkSiteUpdate")} ${planZones[0].updated}` : "";
 }
 
@@ -3455,14 +3614,14 @@ function renderPlanPage(data) {
 function planZonesNowSheet(XLSX) {
   const { rows, hour } = planZoneBoard();
   const sheet = XLSX.utils.aoa_to_sheet([[t("plBoardTitle")], [t("pkSiteUpdate"), planZones[0]?.updated || "", "", t("plPickersNames"), hour === null ? "" : `${clockHour(Math.max(0, hour - 1))} to now`], [],
-    ["#", t("icZone"), t("warehouse"), t("pkTypeCol"), t("plPendingCol"), t("plShareLeft"), t("plWorking"), t("plPickersNames")],
-    ...rows.map((item, index) => [index + 1, item.zone, item.key, typeLabel(item.types), item.pending, item.leftShare === null ? "" : Math.round(item.leftShare * 1000) / 1000, item.working,
-      [...item.people.map((person) => `${person.name} (${person.units || t("plJustStarted")})`), ...(item.working > item.people.length ? [t("plNotPickedYet").replace("{count}", item.working - item.people.length)] : [])].join(", ")])]);
+    ["#", t("icZone"), t("warehouse"), t("plPendingCol"), t("plBatchLeft"), t("plMultiLeft"), t("plShareLeft"), t("plWorking"), t("plPickersNames")],
+    ...rows.map((item, index) => [index + 1, item.zone, item.key, item.pending, item.batch, item.multi, item.leftShare === null ? "" : Math.round(item.leftShare * 1000) / 1000, item.working,
+      [...item.people.map((person) => `${person.name} (${person.units || t("plJustStarted")}${person.minutes === null ? "" : `, ${formatDuration(person.minutes)} ${t("ojOn")}`})`), ...(item.working > item.people.length ? [t("plNotPickedYet").replace("{count}", item.working - item.people.length)] : [])].join(", ")])]);
   rows.forEach((_, index) => {
-    const cell = sheet[`F${index + 5}`];
+    const cell = sheet[`G${index + 5}`];
     if (cell && cell.t === "n") cell.z = "0%";
   });
-  sheet["!cols"] = [5, 24, 10, 22, 10, 12, 10, 70].map((wch) => ({ wch }));
+  sheet["!cols"] = [5, 24, 10, 10, 12, 12, 12, 10, 70].map((wch) => ({ wch }));
   return sheet;
 }
 
@@ -3489,11 +3648,67 @@ async function exportZonesNowExcel(event) {
   }
 }
 
-// #plan shows the picking plan; anything else shows the picker page.
+// Yesterday's plan on its own page: what was left when today began is what was picked of it today plus what is still open.
+function renderCarryPage(data) {
+  const keys = [...new Set(carryRows.map((row) => row.key))].sort();
+  if (carryWarehouse !== "all" && !keys.includes(carryWarehouse)) carryWarehouse = "all";
+  fillSelect($("#carryWarehouse"), [["all", t("pkAllWarehouses")], ...keys.map((key) => [key, key])], carryWarehouse);
+  const rows = carryRows.filter((row) => carryWarehouse === "all" || row.key === carryWarehouse);
+  const sum = (kind) => rows.filter((row) => row.kind === kind).reduce((total, row) => total + row.qty, 0);
+  const has = carryRows.length > 0;
+  $("#carryUpdated").textContent = carryRows[0]?.updated || "—";
+  $("#carryStale").hidden = has;
+  $("#carryStale").textContent = has ? "" : t("cyNoSync");
+  $("#carryBody").hidden = !has;
+  if (!has) return;
+
+  const picked = sum("picked");
+  const left = sum("left");
+  const oos = sum("oos");
+  const start = picked + left + oos;
+  const todayPicked = liveData ? liveData.codes.filter((code) => code !== "ALL" && (carryWarehouse === "all" || warehouseKey(code) === carryWarehouse)).reduce((total, code) => total + liveData.value("picked_qty", code), 0) : null;
+  const count = (value) => formatNumber(Math.round(value));
+  const percent = (part, whole) => (whole ? `${Math.round((part / whole) * 100)}%` : "—");
+  const kpis = [
+    { label: t("cyStart"), value: count(start), sub: t("cyStartSub").replace("{plan}", count(sum("plan"))), icon: "↺", accent: colors.blue },
+    { label: t("cyDone"), value: count(picked), sub: t("cyDoneSub").replace("{pct}", percent(picked, start)), icon: "✓", accent: colors.green },
+    { label: t("cyLeft"), value: count(left), sub: t("cyLeftSub").replace("{oos}", count(oos)), icon: "!", accent: colors.red },
+    { label: t("cyAll"), value: todayPicked === null ? "—" : count(todayPicked + picked), sub: todayPicked === null ? "" : t("cyAllSub").replace("{today}", count(todayPicked)).replace("{carry}", count(picked)), icon: "▦", accent: colors.amber },
+  ];
+  $("#carryKpis").innerHTML = kpis.map((metric, index) => `<article class="kpi-card" style="--accent:${metric.accent};--i:${index}"><div class="kpi-top"><span>${escapeHtml(metric.label)}</span><span class="kpi-icon">${metric.icon}</span></div><div class="kpi-value">${escapeHtml(metric.value)}</div><div class="kpi-sub">${escapeHtml(metric.sub)}</div></article>`).join("");
+
+  const names = shortNames(data);
+  const zones = new Map();
+  const hours = new Map();
+  rows.filter((row) => row.kind === "picked" || row.kind === "left").forEach((row) => {
+    const id = `${row.key}|${row.zone}`;
+    if (!zones.has(id)) zones.set(id, { key: row.key, zone: row.zone, picked: 0, left: 0, people: new Map() });
+    const zone = zones.get(id);
+    zone[row.kind] += row.qty;
+    if (row.kind !== "picked") return;
+    zone.people.set(row.user, (zone.people.get(row.user) || 0) + row.qty);
+    const hour = hours.get(row.hour) || { users: new Set(), units: 0 };
+    hour.users.add(row.user);
+    hour.units += row.qty;
+    hours.set(row.hour, hour);
+  });
+  const day = rows[0]?.day.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3") || "";
+  $("#carryZonesSub").textContent = t("cyZonesSub").replace("{day}", day);
+  const body = [...zones.values()].sort((a, b) => b.left - a.left || b.picked - a.picked).map((zone, index) => `<tr><td>${index + 1}</td><td><span class="plan-location">${escapeHtml(zone.zone.replace(/^STOCK-S-/i, ""))}</span></td><td class="warehouse-name">${escapeHtml(zone.key)}</td><td><b>${count(zone.left)}</b></td><td>${count(zone.picked)}</td><td>${percent(zone.picked, zone.picked + zone.left)}</td><td class="zone-people">${[...zone.people.entries()].sort((a, b) => b[1] - a[1]).map(([user, units]) => `<span class="zone-person"><strong>${escapeHtml(names.get(user) || user)}</strong><small>${escapeHtml(user)} · ${count(units)}</small></span>`).join("") || "—"}</td></tr>`).join("");
+  $("#carryZones").innerHTML = `<thead><tr><th>#</th><th>${t("icZone")}</th><th>${t("warehouseShort")}</th><th>${t("cyLeft")}</th><th>${t("cyPicked")}</th><th>${t("cyRate")}</th><th>${t("plPickersNames")}</th></tr></thead><tbody>${body || `<tr><td colspan="7" class="empty-state">${t("cyNoZones")}</td></tr>`}</tbody>`;
+  const hourRows = [...hours.entries()].sort((a, b) => a[0] - b[0]);
+  $("#carryHours").innerHTML = hourRows.length
+    ? `<table class="picker-summary"><thead><tr><th>${t("time")}</th><th>${t("pkByHourPickers")}</th><th>${t("pkByHourUnits")}</th></tr></thead><tbody>${hourRows.map(([hour, item]) => `<tr><td class="warehouse-name">${formatHour(hour)}</td><td>${formatNumber(item.users.size)}</td><td><b>${count(item.units)}</b></td></tr>`).join("")}</tbody><tfoot><tr><td class="warehouse-name">${escapeHtml(t("overallTotal"))}</td><td>${formatNumber(new Set(rows.filter((row) => row.kind === "picked").map((row) => row.user)).size)}</td><td><b>${count(picked)}</b></td></tr></tfoot></table>`
+    : `<div class="empty-state">${t("cyNoHours")}</div>`;
+}
+
+// #plan shows the picking plan and #carry yesterday's work; anything else shows the picker page.
 function applyView() {
   const plan = location.hash === "#plan";
+  const carry = location.hash === "#carry";
   document.body.classList.toggle("view-plan", plan);
-  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (plan ? "#plan" : "#pickers")));
+  document.body.classList.toggle("view-carry", carry);
+  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (plan ? "#plan" : carry ? "#carry" : "#pickers")));
 }
 
 function renderDashboard(data) {
@@ -3502,6 +3717,7 @@ function renderDashboard(data) {
   syncHourOptions();
   renderPickersPage(data);
   renderPlanPage(data);
+  renderCarryPage(data);
   $("#connectionBanner").hidden = !lastSyncError;
 }
 
@@ -3512,7 +3728,7 @@ async function loadDashboard() {
   try {
     const request = (url) => fetch(`${url}&_=${Date.now()}`, { cache: "no-store", headers: { Accept: "text/csv" } });
     // The site's own cards live in a separate tab; the page still works from the dashboard tab if they fail to load.
-    const [response, liveResponse, jobsResponse, incidentsResponse, historyResponse, locationsResponse, zonesResponse, pickerZonesResponse, staffResponse] = await Promise.all([request(SHEET_URL), ...[LIVE_URL, LIVE_JOBS_URL, LIVE_INCIDENTS_URL, LIVE_HISTORY_URL, PLAN_LOCATIONS_URL, LIVE_PLAN_ZONES_URL, LIVE_PICKER_ZONES_URL, STAFF_URL].map((url) => request(url).catch(() => null))]);
+    const [response, liveResponse, jobsResponse, incidentsResponse, historyResponse, locationsResponse, zonesResponse, pickerZonesResponse, staffResponse, carryResponse, nowResponse] = await Promise.all([request(SHEET_URL), ...[LIVE_URL, LIVE_JOBS_URL, LIVE_INCIDENTS_URL, LIVE_HISTORY_URL, PLAN_LOCATIONS_URL, LIVE_PLAN_ZONES_URL, LIVE_PICKER_ZONES_URL, STAFF_URL, LIVE_CARRY_URL, LIVE_NOW_URL].map((url) => request(url).catch(() => null))]);
     if (!response.ok) throw new Error(`${t("requestFailed")} (${response.status}).`);
     const csv = await response.text();
     if (!csv.trim() || csv.includes("<!DOCTYPE html")) throw new Error(t("invalidCsv"));
@@ -3535,6 +3751,10 @@ async function loadDashboard() {
     planZones = zoneRows ? parsePlanZones(zoneRows, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
     const pickerZoneRows = await csvOf(pickerZonesResponse);
     pickerZones = pickerZoneRows ? parsePickerZones(pickerZoneRows, liveJobs?.today || (data.date || "").replace(/-/g, "")) : new Map();
+    const nowCsv = await csvOf(nowResponse);
+    liveNow = nowCsv ? parseLiveNow(nowCsv, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
+    const carryCsv = await csvOf(carryResponse);
+    carryRows = carryCsv ? parseCarry(carryCsv, liveJobs?.today || (data.date || "").replace(/-/g, "")) : [];
     const staffRows = await csvOf(staffResponse);
     if (staffRows) staffHired = parseStaff(staffRows);
     lastSyncAt = new Date();
@@ -3792,6 +4012,10 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   else if (chosen.size > 1) chosen.delete(box.dataset.planKey);
   planFilter.warehouses = chosen.size && chosen.size < keys.length ? keys.filter((key) => chosen.has(key)) : null;
   renderPlanPage(dashboardData);
+});
+$("#carryWarehouse").addEventListener("change", (event) => {
+  carryWarehouse = event.target.value;
+  if (dashboardData) renderCarryPage(dashboardData);
 });
 window.addEventListener("hashchange", () => {
   applyView();

@@ -903,6 +903,9 @@ html[data-theme="light"] .live-pill { background: #e2f6e9; color: #1c7a3e; }
 .page-wrap > .plan-page { display: none; }
 body.view-plan .page-wrap > .plan-page { display: block; }
 body.view-plan .page-wrap > .pickers-page { display: none; }
+body.view-plan .page-wrap > .carry-page { display: none; }
+body.view-carry .page-wrap > .pickers-page { display: none; }
+body.view-carry .page-wrap > .carry-page { display: block; }
 .plan-filters { margin: 4px 0 16px; }
 .plan-filters .search-box input { width: 190px; }
 .plan-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-bottom: 8px; }
@@ -934,5 +937,7 @@ body.view-plan .page-wrap > .pickers-page { display: none; }
 .zone-person { display: inline-grid; margin: 2px 10px 2px 0; vertical-align: top; }
 .zone-person strong { color: #eef3fb; font-size: 10px; font-weight: 700; }
 .zone-person small { color: var(--muted-2); font: 500 8.5px "Segoe UI", sans-serif; }
+.zone-person .zone-time { color: #ffb547; font-weight: 600; }
 .zone-nobody { color: var(--muted-2); }
+html[data-theme="light"] .zone-person .zone-time { color: #9a5b00; }
 html[data-theme="light"] .zone-person strong { color: #18233a; }
