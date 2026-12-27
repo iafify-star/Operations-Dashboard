@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=71">
-    <script src="app.js?v=94" defer></script>
+    <link rel="stylesheet" href="styles.css?v=72">
+    <script src="app.js?v=95" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -366,6 +366,13 @@
             <article class="panel picker-table-panel plan-panel">
               <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="lvTable">Pickers now</h3><p id="liveTableSub"></p></div></div>
                 <button class="report-button picker-excel-button" id="liveExcelButton" type="button" title="Download this table as an Excel file" data-i18n-title="lvExcelTitle" disabled><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">Download Excel</span></button>
+              </div>
+              <div class="filter-controls plan-filters live-table-filters">
+                <label><span data-i18n="shiftCol">Shift</span><select id="liveShift"></select></label>
+                <label><span data-i18n="ojZone">Zone</span><select id="liveZone"></select></label>
+                <label><span data-i18n="pkTypeCol">Picking type</span><select id="liveType"></select></label>
+                <label><span data-i18n="lvStart">Started work</span><select id="liveStart"></select></label>
+                <button class="picker-back" id="liveClear" type="button" data-i18n="lvClear" hidden>Clear filters</button>
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>
               <p class="picker-note" id="liveNote"></p>

@@ -1011,3 +1011,11 @@ html[data-theme="light"] .alert-button.is-on { color: #14683a; }
   .follow-why { grid-column: 2 / -1; }
   .live-page .report-button-label { display: inline; }
 }
+
+/* Live table: its own filters, and tighter columns so the last one is not cut off. */
+.live-table-filters { margin: 0 0 12px; }
+.live-table-filters select { max-width: 210px; }
+.live-table-filters .picker-back { margin: 0; }
+#liveTable th, #liveTable td { padding-inline: 8px; }
+#liveTable td small { white-space: nowrap; }
+#liveTable th:nth-child(12) { min-width: 74px; }
