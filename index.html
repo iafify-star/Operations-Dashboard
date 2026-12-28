@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=72">
-    <script src="app.js?v=95" defer></script>
+    <link rel="stylesheet" href="styles.css?v=73">
+    <script src="app.js?v=96" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -117,7 +117,6 @@
                 <select id="pickerShift" aria-label="الشيفت" data-i18n-aria="shiftCol"></select>
                 <select id="pickerStatus" aria-label="الحالة" data-i18n-aria="statusCol"></select>
                 <select id="pickerSort" aria-label="الترتيب" data-i18n-aria="pkSortLabel"></select>
-                <label class="search-box"><span>⌕</span><input id="pickerSearch" type="search" placeholder="ابحث بالاسم أو اليوزر…" aria-label="ابحث بالاسم أو اليوزر" data-i18n-placeholder="pkSearch" data-i18n-aria="pkSearch"></label>
               </div>
             </div>
 
@@ -140,10 +139,12 @@
               <div class="panel-heading">
                 <div><span class="panel-icon violet">♙</span><div><h3 data-i18n="pkTableTitle">إنتاجية كل بيكر بالساعة</h3><p data-i18n="pkTableSubtitle">في كل خانة: الرقم الكبير اللي لقطه، والصغير المطلوب منه في الساعة دي</p></div></div>
                 <div class="picker-table-tools">
+                  <label class="search-box picker-search"><span>⌕</span><input id="pickerSearch" type="search" placeholder="ابحث بالاسم أو اليوزر…" aria-label="ابحث بالاسم أو اليوزر" data-i18n-placeholder="pkSearch" data-i18n-aria="pkSearch"></label>
                   <span class="warehouse-count" id="pickerCount"></span>
                   <button class="report-button picker-excel-button" id="pickerExcelButton" type="button" title="تنزيل جدول البيكرز زي ما هو ظاهر بالفلاتر في ملف Excel" data-i18n-title="pkExcelTitle"><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">تنزيل Excel</span></button>
                 </div>
               </div>
+              <p class="picker-note picker-missing" id="pickerMissing" role="status" hidden></p>
               <div class="table-scroll picker-table-scroll"><table class="picker-table" id="pickerTable"></table></div>
               <p class="picker-note" data-i18n="pkNote">المطلوب من كل بيكر = مستهدف المخزن في الساعة ÷ عدد البيكرز اللي اشتغلوا فيه الساعة دي. الساعة الحالية لسه شغالة فمش داخلة في الحكم.</p>
             </article>
@@ -353,9 +354,6 @@
                 <button class="wh-button" id="liveWarehouseButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="liveWarehouseMenu"><span class="wh-group" data-i18n="warehouse">Warehouse</span><span class="wh-divider" aria-hidden="true">|</span><span class="wh-list" id="liveWarehouseLabel"></span><span class="summary-chevron" aria-hidden="true">⌄</span></button>
                 <div class="wh-menu" id="liveWarehouseMenu" hidden></div>
               </div>
-              <label><span data-i18n="statusCol">Status</span><select id="liveState"></select></label>
-              <label><span data-i18n="pkSortLabel">Sort</span><select id="liveSort"></select></label>
-              <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
             </div>
             <div class="kpi-grid plan-kpis" id="liveKpis" aria-live="polite"></div>
             <article class="panel plan-panel follow-panel">
@@ -368,10 +366,13 @@
                 <button class="report-button picker-excel-button" id="liveExcelButton" type="button" title="Download this table as an Excel file" data-i18n-title="lvExcelTitle" disabled><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">Download Excel</span></button>
               </div>
               <div class="filter-controls plan-filters live-table-filters">
+                <label><span data-i18n="statusCol">Status</span><select id="liveState"></select></label>
                 <label><span data-i18n="shiftCol">Shift</span><select id="liveShift"></select></label>
                 <label><span data-i18n="ojZone">Zone</span><select id="liveZone"></select></label>
                 <label><span data-i18n="pkTypeCol">Picking type</span><select id="liveType"></select></label>
                 <label><span data-i18n="lvStart">Started work</span><select id="liveStart"></select></label>
+                <label><span data-i18n="pkSortLabel">Sort</span><select id="liveSort"></select></label>
+                <label class="search-box"><span>⌕</span><input id="liveSearch" type="search" placeholder="Search name or user…" aria-label="Search name or user"></label>
                 <button class="picker-back" id="liveClear" type="button" data-i18n="lvClear" hidden>Clear filters</button>
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>

@@ -972,7 +972,7 @@ body.view-picker .page-wrap > .picker-day { display: block; }
 body.view-plan .page-wrap > .picker-day { display: none; }
 a.picker-link { color: inherit; text-decoration: none; }
 a.picker-link:hover strong, a.picker-link:focus-visible strong { color: var(--brand-yellow); text-decoration: underline; }
-.picker-back { margin-bottom: 10px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--muted); font: 600 11px inherit; cursor: pointer; }
+.picker-back { margin-bottom: 10px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
 .picker-day-status { margin-top: 8px; }
 .day-line { position: relative; height: 34px; overflow: hidden; border-radius: 8px; background: #7f8fa82b; direction: ltr; }
 .day-line i { position: absolute; top: 0; bottom: 0; }
@@ -1014,8 +1014,18 @@ html[data-theme="light"] .alert-button.is-on { color: #14683a; }
 
 /* Live table: its own filters, and tighter columns so the last one is not cut off. */
 .live-table-filters { margin: 0 0 12px; }
-.live-table-filters select { max-width: 210px; }
+.live-table-filters select { min-width: 100px; max-width: 170px; }
 .live-table-filters .picker-back { margin: 0; }
 #liveTable th, #liveTable td { padding-inline: 8px; }
 #liveTable td small { white-space: nowrap; }
 #liveTable th:nth-child(12) { min-width: 74px; }
+
+/* Search inside the hourly picker table. */
+.picker-search input { width: 200px; font-size: 11px; }
+@media (min-width: 900px) { .picker-table-tools { flex: none; flex-wrap: nowrap; } }
+.picker-missing { margin: 0 0 10px; color: #ffb547; }
+html[data-theme="light"] .picker-missing { color: #8a5200; }
+@media (max-width: 620px) {
+  .picker-table-tools { flex-wrap: wrap; }
+  .picker-search, .picker-search input { width: 100%; }
+}

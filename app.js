@@ -52,7 +52,7 @@ const messages = {
     pkTimeFilter: "فلتر الوقت",
     plZoneTotalsTitle: "الزونات: كام لوكيشن وكام قطعة فاضلة", plZoneTotalsSubtitle: "كل زون فيه كام لوكيشن لسه فيه كمية، ومجموع الفاضل، مترتب من الأكبر",
     plZoneLocations: "لوكيشنات فيها كمية", plLiveLeft: "الفاضل دلوقتي (لايف)", plBiggestCol: "أكبر لوكيشن", plBiggestQty: "فاضل في أكبر لوكيشن",
-    fuTitle: "Who to go to now", fuSub: "Most urgent first, for the chosen warehouses. Up to {max} pickers.", fuNone: "Nobody needs a follow-up right now.", fuIdle: "No job for {time}", fuAway: "No job for {time}, may have left", fuAll: "The team", fuJob: "Same job for {time} ({units} units)", fuSlow: "Slow: {pace} units/hour, others on this type do {peers}", fuDrop: "Dropped from {before} to {after} units ({hour})", fuStopped: "{key} has stopped: {idle} of {total} pickers have no job", fuStoppedSub: "Likely a break, the end of the work, or nothing to assign. Longest {time}.", fuMore: "{count} more need a follow-up; see the table below.", fuFinished: "{count} pickers of a shift that has finished are left out.", fuWhy: "Why", lvStart: "Started work", lvAnyShift: "All shifts", lvAnyType: "All types", lvAnyZone: "All zones", lvAnyStart: "Any start time", lvClear: "Clear filters", lvSortStart: "Latest start first", lvStartSub: "Pickers who started work latest first",
+    fuTitle: "Who to go to now", fuSub: "Most urgent first, for the chosen warehouses. Up to {max} pickers.", fuNone: "Nobody needs a follow-up right now.", fuIdle: "No job for {time}", fuAway: "No job for {time}, may have left", fuAll: "The team", fuJob: "Same job for {time} ({units} units)", fuSlow: "Slow: {pace} units/hour, others on this type do {peers}", fuDrop: "Dropped from {before} to {after} units ({hour})", fuStopped: "{key} has stopped: {idle} of {total} pickers have no job", fuStoppedSub: "Likely a break, the end of the work, or nothing to assign. Longest {time}.", fuMore: "{count} more need a follow-up; see the table below.", fuFinished: "{count} pickers of a shift that has finished are left out.", fuWhy: "Why", pkMissing: "Not in this table: {list}. They may have no picks in the chosen hours, or be hidden by the filters above.", lvStart: "Started work", lvAnyShift: "All shifts", lvAnyType: "All types", lvAnyZone: "All zones", lvAnyStart: "Any start time", lvClear: "Clear filters", lvSortStart: "Latest start first", lvStartSub: "Pickers who started work latest first",
     alOn: "Alerts on", alOff: "Alerts off", alTitle: "Sound and message when a picker is idle {idle}+ min or on one job {job}+ min. Works while this page is open.", alHead: "Needs a follow-up", alTap: "Click anywhere to allow the alert sound", alReady: "Alerts are on. You will hear this sound.", alMore: "+{count} more", alClose: "Close",
     ppBack: "Back", ppEyebrow: "Picker", ppHired: "Hired", ppDays: "days", ppNone: "No picking for this user today.", ppTotal: "Picked today", ppOld: "of yesterday's plan", ppAvg: "Average / hour", ppAvgSub: "finished hours with picks", ppMet: "Hours at {target}+", ppMetSub: "of {count} finished hours", ppBusy: "Time on jobs", ppBusySub: "{count} jobs", ppIdle: "Time without a job", ppIdleSub: "{count} stops of {min}+ min", ppDay: "The day", ppDaySub: "Green is time on a job, red a stop of {min}+ min, amber a stop that may be yesterday's work, grey a stop of the whole team.", ppHours: "Hour by hour", ppHoursSub: "Units, zones and minutes on a job", ppZones: "Zones", ppOnJob: "Min on job", ppStops: "Stops", ppStopsSub: "{min}+ min between jobs, longest first", ppFrom: "From", ppTo: "To", ppLength: "Length", ppNoStops: "No stops of {min}+ min today.", ppMaybeOld: "may be on yesterday's work", ppNow: "now", ppTeamStop: "{time} of it the whole team had stopped", ppJobs: "Jobs", ppJobsSub: "Latest first. Jobs of yesterday's plan are not listed.",
     navLive: "متابعة البيكرز", lvEyebrow: "متابعة", lvWriting: "في تحديث بيتسجل دلوقتي، البيكرز هيظهروا خلال دقيقة.", lvStale: "الأرقام دي بقالها {time}. افتح Minutes Central ودوس البوك مارك وسيب الصفحة مفتوحة.", lvMain: "مين", lvAccent: "شغال دلوقتي", lvIntro: "كل بيكر وقت آخر تحديث.", lvAll: "كل اللي في الشيفت", lvLongJob: "جوب ساعة+", lvGone: "من غير جوب 3 ساعات+", lvLongest: "الأطول {time}", lvLateSub: "محتاجين متابعة", lvLongSub: "ممكن محتاج مساعدة", lvToday: "بيك النهارده", lvTable: "البيكرز دلوقتي", lvTableSub: "الواقف الأول", lvGoneNote: "{count} بيكر من غير جوب أكتر من 3 ساعات.", lvOldNote: "آخر تحديث من البوك مارك القديم.",
@@ -299,7 +299,7 @@ const messages = {
     pkKpiMet: "On target", pkKpiMissed: "Below target", pkOfScored: "of", pkKpiMissedSub: "picked less than required",
     pkAllWarehouses: "All warehouses", pkAllShifts: "All shifts", pkAllStatus: "All statuses", pkStatusActive: "Working now",
     pkSortLabel: "Sort", pkSortUnits: "Most units", pkSortIph: "Most units/hour", pkSortRate: "Highest achievement", pkSortLow: "Lowest achievement", pkSortName: "By name",
-    pkSearch: "Search name or user…", pkTopTitle: "Top performers", pkTopSubtitle: "Top 5 by units per hour",
+    pkSearch: "Search name or users…", pkTopTitle: "Top performers", pkTopSubtitle: "Top 5 by units per hour",
     pkBottomTitle: "Needs follow-up", pkBottomSubtitle: "Lowest 5 by achievement", pkWarehouseTitle: "Warehouse summary", pkWarehouseSubtitle: "Pickers and output in each warehouse",
     pkTableTitle: "Hourly output by picker", pkTableSubtitle: "In each cell the large figure is units picked and the small one is what was required that hour",
     pkNote: "The day's plan is spread over 12 hours (3 AM–3 PM). An hour's target = the warehouse's hourly target plus what the hour before fell short by, capped at what could be picked (pending without OOS). Required per picker = the hour's target ÷ the pickers who worked it. The hour in progress is not scored yet.",
@@ -310,7 +310,7 @@ const messages = {
     pkTimeFilter: "Time filter",
     plZoneTotalsTitle: "Zones: locations and units left", plZoneTotalsSubtitle: "How many locations in each zone still hold units, and how many units, largest first",
     plZoneLocations: "Locations with units", plLiveLeft: "Left now (live)", plBiggestCol: "Biggest location", plBiggestQty: "Left in biggest location",
-    fuTitle: "Who to go to now", fuSub: "Most urgent first, for the chosen warehouses. Up to {max} pickers.", fuNone: "Nobody needs a follow-up right now.", fuIdle: "No job for {time}", fuAway: "No job for {time}, may have left", fuAll: "The team", fuJob: "Same job for {time} ({units} units)", fuSlow: "Slow: {pace} units/hour, others on this type do {peers}", fuDrop: "Dropped from {before} to {after} units ({hour})", fuStopped: "{key} has stopped: {idle} of {total} pickers have no job", fuStoppedSub: "Likely a break, the end of the work, or nothing to assign. Longest {time}.", fuMore: "{count} more need a follow-up; see the table below.", fuFinished: "{count} pickers of a shift that has finished are left out.", fuWhy: "Why", lvStart: "Started work", lvAnyShift: "All shifts", lvAnyType: "All types", lvAnyZone: "All zones", lvAnyStart: "Any start time", lvClear: "Clear filters", lvSortStart: "Latest start first", lvStartSub: "Pickers who started work latest first",
+    fuTitle: "Who to go to now", fuSub: "Most urgent first, for the chosen warehouses. Up to {max} pickers.", fuNone: "Nobody needs a follow-up right now.", fuIdle: "No job for {time}", fuAway: "No job for {time}, may have left", fuAll: "The team", fuJob: "Same job for {time} ({units} units)", fuSlow: "Slow: {pace} units/hour, others on this type do {peers}", fuDrop: "Dropped from {before} to {after} units ({hour})", fuStopped: "{key} has stopped: {idle} of {total} pickers have no job", fuStoppedSub: "Likely a break, the end of the work, or nothing to assign. Longest {time}.", fuMore: "{count} more need a follow-up; see the table below.", fuFinished: "{count} pickers of a shift that has finished are left out.", fuWhy: "Why", pkMissing: "Not in this table: {list}. They may have no picks in the chosen hours, or be hidden by the filters above.", lvStart: "Started work", lvAnyShift: "All shifts", lvAnyType: "All types", lvAnyZone: "All zones", lvAnyStart: "Any start time", lvClear: "Clear filters", lvSortStart: "Latest start first", lvStartSub: "Pickers who started work latest first",
     alOn: "Alerts on", alOff: "Alerts off", alTitle: "Sound and message when a picker is idle {idle}+ min or on one job {job}+ min. Works while this page is open.", alHead: "Needs a follow-up", alTap: "Click anywhere to allow the alert sound", alReady: "Alerts are on. You will hear this sound.", alMore: "+{count} more", alClose: "Close",
     ppBack: "Back", ppEyebrow: "Picker", ppHired: "Hired", ppDays: "days", ppNone: "No picking for this user today.", ppTotal: "Picked today", ppOld: "of yesterday's plan", ppAvg: "Average / hour", ppAvgSub: "finished hours with picks", ppMet: "Hours at {target}+", ppMetSub: "of {count} finished hours", ppBusy: "Time on jobs", ppBusySub: "{count} jobs", ppIdle: "Time without a job", ppIdleSub: "{count} stops of {min}+ min", ppDay: "The day", ppDaySub: "Green is time on a job, red a stop of {min}+ min, amber a stop that may be yesterday's work, grey a stop of the whole team.", ppHours: "Hour by hour", ppHoursSub: "Units, zones and minutes on a job", ppZones: "Zones", ppOnJob: "Min on job", ppStops: "Stops", ppStopsSub: "{min}+ min between jobs, longest first", ppFrom: "From", ppTo: "To", ppLength: "Length", ppNoStops: "No stops of {min}+ min today.", ppMaybeOld: "may be on yesterday's work", ppNow: "now", ppTeamStop: "{time} of it the whole team had stopped", ppJobs: "Jobs", ppJobsSub: "Latest first. Jobs of yesterday's plan are not listed.",
     navLive: "Live follow-up", lvEyebrow: "Live follow-up", lvWriting: "An update is being saved right now. The pickers will show within a minute.", lvStale: "These numbers are {time} old. Open Minutes Central, press the bookmark and keep that page open.", lvMain: "Who is", lvAccent: "working now", lvIntro: "Every picker at the last site update: on a job or idle, and for how long.", lvAll: "Everyone on shift", lvLongJob: "On one job 1h+", lvGone: "No job for 3h+", lvLongest: "longest {time}", lvLateSub: "no job open, need a follow-up", lvLongSub: "may need help or a check", lvToday: "Picked today", lvTable: "Pickers now", lvTableSub: "Idle first, longest first, then pickers on a job", lvGoneNote: "{count} pickers have had no job for over 3 hours and are left out as finished; pick \"No job for 3h+\" to see them.", lvOldNote: "The last update came from the old bookmark: pickers with nothing picked yet are missing, and those on yesterday's work can look idle.",
@@ -3368,6 +3368,29 @@ function pickerRateBar(picker) {
   return `<span class="picker-rate"><span class="picker-rate-track"><i style="width:${Math.min(100, percent)}%;background:${tone}"></i></span><b>${percent}%</b></span>`;
 }
 
+// Reads a search box that takes one name or user, or several: separated by commas or lines, or users pasted with spaces.
+// `has` tests a picker; `missing` lists the terms that match nobody, when more than one was asked for.
+function pickerSearch(text) {
+  const parts = String(text).toLowerCase().split(/[,;،\n\t]+/).map((part) => part.trim().replace(/\s+/g, " ")).filter(Boolean);
+  // A name can hold spaces, so words are split only when every one of them looks like a user (letters and digits).
+  const terms = [...new Set(parts.flatMap((part) => { const words = part.split(" "); return words.every((word) => /\d/.test(word)) ? words : [part]; }).map((term) => (/\d.*@/.test(term) ? term.split("@")[0] : term)))];
+  const hit = (term, user, name) => user.toLowerCase().includes(term) || String(name || "").toLowerCase().includes(term);
+  return {
+    has: (user, name) => !terms.length || terms.some((term) => hit(term, user, name)),
+    missing: (people) => (terms.length > 1 ? terms.filter((term) => !people.some(({ user, name }) => hit(term, user, name))) : []),
+  };
+}
+
+// A search box drops line breaks from pasted text and would glue the users together, so they become commas first.
+function pasteAsList(event) {
+  const text = event.clipboardData?.getData("text") || "";
+  if (!/[\r\n\t]/.test(text.trim())) return;
+  event.preventDefault();
+  const box = event.target;
+  box.setRangeText(text.trim().split(/[\r\n\t]+/).map((part) => part.trim()).filter(Boolean).join(", "), box.selectionStart, box.selectionEnd, "end");
+  box.dispatchEvent(new Event("input"));
+}
+
 function pickerNameCell(picker, rank) {
   return `<a class="picker-name picker-link" href="${pickerHref(picker.user)}" title="${escapeHtml(picker.fullName || picker.user)}">${rank ? `<span class="picker-rank-no">${rank}</span>` : ""}<span><strong>${escapeHtml(picker.name || picker.user)}</strong><small>${escapeHtml(picker.user)}</small></span></a>`;
 }
@@ -3554,13 +3577,12 @@ function renderPickersPage(data, { animate = true } = {}) {
   fillSelect($("#pickerStatus"), [["all", t("pkAllStatus")], ["met", t("metStatus")], ["missed", t("missStatus")], ["active", t("pkStatusActive")]], pickerFilter.status);
   fillSelect($("#pickerSort"), [["units", t("pkSortUnits")], ["iph", t("pkSortIph")], ["rate", t("pkSortRate")], ["low", t("pkSortLow")], ["name", t("pkSortName")]], pickerFilter.sort);
 
-  const search = pickerFilter.search.trim().toLowerCase();
   const list = inScope.filter((picker) => {
     if (pickerFilter.shift !== "all" && picker.shiftKey !== pickerFilter.shift) return false;
     if (pickerFilter.status === "met" && !(picker.share > 0 && picker.met)) return false;
     if (pickerFilter.status === "missed" && !(picker.share > 0 && !picker.met)) return false;
     if (pickerFilter.status === "active" && !picker.openUnits) return false;
-    return !search || picker.user.toLowerCase().includes(search) || picker.fullName.toLowerCase().includes(search);
+    return true;
   });
   const unscoredLast = (picker) => (picker.share > 0 ? 0 : 1);
   const sorters = {
@@ -3573,7 +3595,10 @@ function renderPickersPage(data, { animate = true } = {}) {
   list.sort(sorters[pickerFilter.sort] || sorters.units);
   const lines = hourLines(view, keys);
   const columns = view.warehouses.filter((item) => (!keys || keys.includes(item.key)) && lines.some((line) => line.byWarehouse.get(item.key))).map((item) => item.key);
-  pickerExport = { list, hours, lines, columns };
+  // The search narrows the table and its Excel file only; each picker keeps their place in the full order.
+  const search = pickerSearch(pickerFilter.search);
+  const shown = list.map((picker, index) => ({ picker, rank: index + 1 })).filter(({ picker }) => search.has(picker.user, `${picker.name} ${picker.fullName}`));
+  pickerExport = { list: shown.map(({ picker }) => picker), hours, lines, columns };
 
   const rankItem = (picker, index, value, unit, tone) => `<div class="picker-rank-item">${pickerNameCell(picker, index + 1)}<span class="picker-rank-meta">${escapeHtml(picker.warehouse)}</span><span class="picker-rank-value" style="--tone:${tone}"><strong>${value}</strong><small>${escapeHtml(unit)}</small></span></div>`;
   const top = list.filter((picker) => picker.worked > 0).sort(sorters.iph).slice(0, 5);
@@ -3605,9 +3630,12 @@ function renderPickersPage(data, { animate = true } = {}) {
     return `<td class="picker-hour"><span class="picker-hit is-${cell.met ? "good" : "bad"}"><b>${formatNumber(cell.picked)}</b><small>${cell.required ? formatNumber(cell.required) : "—"}</small></span></td>`;
   };
   const head = `<thead><tr><th class="picker-sticky">${t("pkPicker")}</th><th>${t("warehouseShort")}</th><th>${t("shiftCol")}</th><th>${t("pkTypeCol")}</th><th>${t("pkHours")}</th><th>${t("pkDone")}</th><th>${t("pkRequired")}</th><th>${t("pkRate")}</th><th>${t("pkPerHour")}</th><th>${t("statusCol")}</th>${hours.map((hour) => `<th class="picker-hour${isOpen(hour) ? " is-open" : ""}">${formatHour(hour)}</th>`).join("")}</tr></thead>`;
-  const body = list.map((picker, index) => `<tr><td class="picker-sticky">${pickerNameCell(picker, index + 1)}</td><td>${escapeHtml(picker.warehouse)}</td><td>${escapeHtml(picker.shift)}</td><td class="picker-type">${escapeHtml(typeLabel(picker.types))}</td><td>${formatNumber(picker.worked)}</td><td><b>${formatNumber(picker.units + picker.openUnits)}</b></td><td>${picker.share > 0 ? formatNumber(picker.share) : "—"}</td><td>${pickerRateBar(picker)}</td><td>${picker.worked ? formatNumber(picker.iph) : "—"}</td><td>${pickerStatusPill(picker)}</td>${picker.cells.map(hourCell).join("")}</tr>`).join("");
+  const body = shown.map(({ picker, rank }) => `<tr><td class="picker-sticky">${pickerNameCell(picker, rank)}</td><td>${escapeHtml(picker.warehouse)}</td><td>${escapeHtml(picker.shift)}</td><td class="picker-type">${escapeHtml(typeLabel(picker.types))}</td><td>${formatNumber(picker.worked)}</td><td><b>${formatNumber(picker.units + picker.openUnits)}</b></td><td>${picker.share > 0 ? formatNumber(picker.share) : "—"}</td><td>${pickerRateBar(picker)}</td><td>${picker.worked ? formatNumber(picker.iph) : "—"}</td><td>${pickerStatusPill(picker)}</td>${picker.cells.map(hourCell).join("")}</tr>`).join("");
   $("#pickerTable").innerHTML = `${head}<tbody>${body || `<tr><td colspan="${10 + hours.length}" class="empty-state">${t(inScope.length ? "pkNoMatch" : "pkNoData")}</td></tr>`}</tbody>`;
-  $("#pickerCount").textContent = `${list.length} ${t("pkOf")} ${inScope.length} ${t("pkShowing")}`;
+  const missing = search.missing(list.map((picker) => ({ user: picker.user, name: `${picker.name} ${picker.fullName}` })));
+  $("#pickerMissing").hidden = !missing.length;
+  $("#pickerMissing").textContent = missing.length ? t("pkMissing").replace("{list}", missing.join(", ")) : "";
+  $("#pickerCount").textContent = `${shown.length} ${t("pkOf")} ${inScope.length} ${t("pkShowing")}`;
   $("#pickersUpdated").textContent = data.siteUpdatedAt || data.date || "—";
   renderPickingHours(data);
   renderIncidents(data);
@@ -4161,8 +4189,10 @@ function renderLivePage(data) {
   everyone.filter((row) => row.state !== "gone").forEach((row) => counts.set(row.key, (counts.get(row.key) || 0) + 1));
   liveWarehouses.render(everyone.map((row) => row.key), counts);
   fillSelect($("#liveState"), [["all", t("lvAll")], ["late", t("ojIdleLong").replace("{min}", IDLE_ALERT_MINUTES)], ["idle", t("ojIdle")], ["job", t("ojOnJob")], ["long", t("lvLongJob")], ["gone", t("lvGone")]], liveFilter.state);
-  const search = liveFilter.search.trim().toLowerCase();
-  const scope = everyone.filter((row) => liveWarehouses.has(row.key) && (!search || row.user.includes(search) || row.name.toLowerCase().includes(search)));
+  const search = liveFilter.search.trim();
+  const wanted = pickerSearch(search);
+  const scope = everyone.filter((row) => liveWarehouses.has(row.key));
+  const found = (row) => wanted.has(row.user, row.name);
   const matches = {
     all: (row) => row.state !== "gone", idle: (row) => row.state === "idle", job: (row) => row.state === "job", gone: (row) => row.state === "gone",
     late: (row) => row.state === "idle" && row.late, long: (row) => row.state === "job" && row.late,
@@ -4199,14 +4229,14 @@ function renderLivePage(data) {
     start: { all: "lvAnyStart", values: (row) => (startHour(row) ? [startHour(row)] : []), text: (value) => `${value}:00 – ${value}:59` },
   };
   const passes = (row, except) => Object.entries(fields).every(([field, item]) => field === except || liveFilter[field] === "all" || item.values(row).includes(liveFilter[field]));
-  const inState = scope.filter(matches[liveFilter.state]);
+  const inState = scope.filter((row) => matches[liveFilter.state](row) && found(row));
   Object.entries(fields).forEach(([field, item]) => {
     const users = new Map(liveFilter[field] === "all" ? [] : [[liveFilter[field], new Set()]]);
     inState.filter((row) => passes(row, field)).forEach((row) => item.values(row).forEach((value) => users.set(value, (users.get(value) || new Set()).add(row.user))));
     const options = [...users].sort((left, right) => left[0].localeCompare(right[0], "en", { numeric: true })).map(([value, set]) => [value, `${item.text(value)} (${set.size})`]);
     fillSelect($(`#live${field[0].toUpperCase()}${field.slice(1)}`), [["all", t(item.all)], ...options], liveFilter[field]);
   });
-  $("#liveClear").hidden = Object.keys(fields).every((field) => liveFilter[field] === "all");
+  $("#liveClear").hidden = !search && liveFilter.state === "all" && Object.keys(fields).every((field) => liveFilter[field] === "all");
   const listed = inState.filter((row) => passes(row));
   if (liveFilter.sort === "start") listed.sort((left, right) => (right.start?.minutes ?? -Infinity) - (left.start?.minutes ?? -Infinity));
   if (liveFilter.sort === "slow") listed.sort((left, right) => group(left) - group(right) || (pace(left) ?? 0) - (pace(right) ?? 0) || right.minutes - left.minutes);
@@ -4807,6 +4837,7 @@ $("#pickerShiftReportButton").addEventListener("click", generatePickerShiftRepor
     if (dashboardData) renderPickersPage(dashboardData, { animate: false });
   });
 });
+["#pickerSearch", "#liveSearch"].forEach((selector) => $(selector).addEventListener("paste", pasteAsList));
 $("#pickerSearch").addEventListener("input", (event) => {
   pickerFilter.search = event.target.value;
   if (dashboardData) renderPickersPage(dashboardData, { animate: false });
@@ -4861,7 +4892,8 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   renderPlanPage(dashboardData);
 });
 $("#liveClear").addEventListener("click", () => {
-  Object.assign(liveFilter, { shift: "all", type: "all", zone: "all", start: "all" });
+  $("#liveSearch").value = "";
+  Object.assign(liveFilter, { state: "all", search: "", shift: "all", type: "all", zone: "all", start: "all" });
   if (dashboardData) renderLivePage(dashboardData);
 });
 $("#liveSort").addEventListener("change", (event) => {
