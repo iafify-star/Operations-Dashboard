@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=73">
-    <script src="app.js?v=96" defer></script>
+    <link rel="stylesheet" href="styles.css?v=74">
+    <script src="app.js?v=97" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -22,6 +22,7 @@
         <nav class="main-nav">
           <a class="nav-link nav-link-pickers active" href="#pickers"><span class="nav-icon">♙</span><span data-i18n="navPickers">إنتاجية البيكرز</span></a>
           <a class="nav-link nav-link-live" href="#live"><span class="nav-icon">◷</span><span data-i18n="navLive">Live follow-up</span></a>
+          <a class="nav-link nav-link-work" href="#work"><span class="nav-icon">⌁</span><span data-i18n="navWork">Work &amp; stops</span></a>
           <a class="nav-link nav-link-plan" href="#plan"><span class="nav-icon">⌖</span><span data-i18n="navPlan">خطة البيك</span></a>
           <a class="nav-link nav-link-carry" href="#carry"><span class="nav-icon">↺</span><span data-i18n="navCarry">Yesterday's work</span></a>
         </nav>
@@ -377,6 +378,40 @@
               </div>
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="liveTable"></table></div>
               <p class="picker-note" id="liveNote"></p>
+            </article>
+          </section>
+
+          <section class="plan-page work-page" id="work" aria-labelledby="workTitle">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="wkEyebrow">Since the shift began</span></div>
+                <h1 id="workTitle"><span class="heading-main" data-i18n="wkMain">Work and</span> <span data-i18n="wkAccent">stops</span></h1>
+                <p data-i18n="wkIntro"></p>
+              </div>
+              <div class="heading-meta picker-heading-meta">
+                <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">Last site update</small><strong id="workUpdated">—</strong></span></div>
+              </div>
+            </div>
+            <div class="filter-controls plan-filters">
+              <div class="wh-picker" id="workWarehousePicker">
+                <button class="wh-button" id="workWarehouseButton" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="workWarehouseMenu"><span class="wh-group" data-i18n="warehouse">Warehouse</span><span class="wh-divider" aria-hidden="true">|</span><span class="wh-list" id="workWarehouseLabel"></span><span class="summary-chevron" aria-hidden="true">⌄</span></button>
+                <div class="wh-menu" id="workWarehouseMenu" hidden></div>
+              </div>
+              <label><span data-i18n="shiftCol">Shift</span><select id="workShift"></select></label>
+            </div>
+            <div class="kpi-grid plan-kpis" id="workKpis" aria-live="polite"></div>
+            <article class="panel picker-table-panel plan-panel">
+              <div class="panel-heading"><div><span class="panel-icon amber">◷</span><div><h3 data-i18n="wkTable">Every picker's day</h3><p data-i18n="wkTableSub"></p></div></div>
+                <button class="report-button picker-excel-button" id="workExcelButton" type="button" title="Download this table as an Excel file" data-i18n-title="lvExcelTitle" disabled><span class="report-icon">▦</span><span class="report-button-label" data-i18n="pkExcel">Download Excel</span></button>
+              </div>
+              <div class="filter-controls plan-filters live-table-filters">
+                <label><span data-i18n="statusCol">Status</span><select id="workState"></select></label>
+                <label><span data-i18n="wkSort">Sort</span><select id="workSort"></select></label>
+                <label class="search-box"><span>⌕</span><input id="workSearch" type="search" placeholder="Search name or users…" aria-label="Search name or users"></label>
+              </div>
+              <p class="picker-note picker-missing" id="workMissing" role="status" hidden></p>
+              <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="workTable"></table></div>
+              <p class="picker-note" id="workNote"></p>
             </article>
           </section>
 
