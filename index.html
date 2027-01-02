@@ -8,8 +8,8 @@
     <link rel="icon" type="image/png" href="assets/noon-minutes-logo.png">
     <title>noon minutes | Operations Dashboard</title>
     <script>try { if (localStorage.getItem("dashboardTheme") === "light") document.documentElement.dataset.theme = "light"; } catch (error) {}</script>
-    <link rel="stylesheet" href="styles.css?v=74">
-    <script src="app.js?v=97" defer></script>
+    <link rel="stylesheet" href="styles.css?v=75">
+    <script src="app.js?v=98" defer></script>
   </head>
   <body class="is-en">
     <div class="app-shell">
@@ -23,6 +23,7 @@
           <a class="nav-link nav-link-pickers active" href="#pickers"><span class="nav-icon">♙</span><span data-i18n="navPickers">إنتاجية البيكرز</span></a>
           <a class="nav-link nav-link-live" href="#live"><span class="nav-icon">◷</span><span data-i18n="navLive">Live follow-up</span></a>
           <a class="nav-link nav-link-work" href="#work"><span class="nav-icon">⌁</span><span data-i18n="navWork">Work &amp; stops</span></a>
+          <a class="nav-link nav-link-tote" href="#tote"><span class="nav-icon">⌕</span><span data-i18n="navTote">Tote search</span></a>
           <a class="nav-link nav-link-plan" href="#plan"><span class="nav-icon">⌖</span><span data-i18n="navPlan">خطة البيك</span></a>
           <a class="nav-link nav-link-carry" href="#carry"><span class="nav-icon">↺</span><span data-i18n="navCarry">Yesterday's work</span></a>
         </nav>
@@ -413,6 +414,31 @@
               <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="workTable"></table></div>
               <p class="picker-note" id="workNote"></p>
             </article>
+          </section>
+
+          <section class="plan-page tote-page" id="tote" aria-labelledby="toteTitle">
+            <div class="page-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span><span data-i18n="ttEyebrow">Who picked it</span></div>
+                <h1 id="toteTitle"><span class="heading-main" data-i18n="ttMain">Tote</span> <span data-i18n="ttAccent">search</span></h1>
+                <p data-i18n="ttIntro"></p>
+              </div>
+              <div class="heading-meta picker-heading-meta">
+                <div class="date-box"><span class="calendar-icon">◷</span><span><small data-i18n="pkSiteUpdate">Last site update</small><strong id="toteUpdated">—</strong></span></div>
+              </div>
+            </div>
+            <div class="tote-search">
+              <label class="search-box"><span>⌕</span><input id="toteSearch" type="search" autocomplete="off" spellcheck="false" placeholder="Scan or type a tote, or paste several…" aria-label="Tote"></label>
+              <button class="picker-back" id="toteClear" type="button" data-i18n="ttClear">Clear</button>
+            </div>
+            <p class="picker-note picker-missing" id="toteMissing" role="status" hidden></p>
+            <p class="picker-note" id="toteMany" role="status" hidden></p>
+            <div id="toteCards"></div>
+            <article class="panel picker-table-panel plan-panel" id="totePanel">
+              <div class="panel-heading"><div><span class="panel-icon amber">▦</span><div><h3 data-i18n="ttList">Totes picked today</h3><p data-i18n="ttListSub"></p></div></div></div>
+              <div class="table-scroll picker-table-scroll"><table class="picker-table plan-table" id="toteTable"></table></div>
+            </article>
+            <p class="picker-note" id="toteNote"></p>
           </section>
 
           <section class="plan-page picker-day" id="pickerDay" aria-labelledby="pdName">

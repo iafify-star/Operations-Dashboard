@@ -56,6 +56,12 @@ const messages = {
     alOn: "Alerts on", alOff: "Alerts off", alTitle: "Sound and message when a picker is idle {idle}+ min or on one job {job}+ min. Works while this page is open.", alHead: "Needs a follow-up", alTap: "Click anywhere to allow the alert sound", alReady: "Alerts are on. You will hear this sound.", alMore: "+{count} more", alClose: "Close",
     ppBack: "Back", ppEyebrow: "Picker", ppHired: "Hired", ppDays: "days", ppNone: "No picking for this user today.", ppTotal: "Picked today", ppOld: "of yesterday's plan", ppAvg: "Average / hour", ppAvgSub: "finished hours with picks", ppMet: "Hours at {target}+", ppMetSub: "of {count} finished hours", ppBusy: "Time on jobs", ppBusySub: "{count} jobs", ppIdle: "Time without a job", ppIdleSub: "{count} stops of {min}+ min", ppDay: "The day", ppDaySub: "Green is time on a job, red a stop of {min}+ min, amber a stop that may be yesterday's work, grey a stop of the whole team or time away.", ppHours: "Hour by hour", ppHoursSub: "Units, zones and minutes on a job", ppZones: "Zones", ppOnJob: "Min on job", ppStops: "Stops", ppStopsSub: "{min}+ min between jobs, longest first", ppFrom: "From", ppTo: "To", ppLength: "Length", ppNoStops: "No stops of {min}+ min today.", ppMaybeOld: "may be on yesterday's work", ppNow: "now", ppTeamStop: "{time} of it the whole team had stopped", ppJobs: "Jobs", ppJobsSub: "Latest first. Jobs of yesterday's plan are not listed.",
     navLive: "متابعة البيكرز", lvEyebrow: "متابعة", lvWriting: "في تحديث بيتسجل دلوقتي، البيكرز هيظهروا خلال دقيقة.", lvStale: "الأرقام دي بقالها {time}. افتح Minutes Central ودوس البوك مارك وسيب الصفحة مفتوحة.", lvMain: "مين", lvAccent: "شغال دلوقتي", lvIntro: "كل بيكر وقت آخر تحديث.", lvAll: "كل اللي في الشيفت", lvLongJob: "جوب ساعة+", lvGone: "من غير جوب 3 ساعات+", lvLongest: "الأطول {time}", lvLateSub: "محتاجين متابعة", lvLongSub: "ممكن محتاج مساعدة", lvToday: "بيك النهارده", lvTable: "البيكرز دلوقتي", lvTableSub: "الواقف الأول", lvGoneNote: "{count} بيكر من غير جوب أكتر من 3 ساعات.", lvOldNote: "آخر تحديث من البوك مارك القديم.",
+    navTote: "Tote search", ttEyebrow: "Who picked it", ttMain: "Tote", ttAccent: "search", ttIntro: "Type or scan a tote to see who picked it, when, and everything inside it.", ttPlaceholder: "Scan or type a tote, or paste several…", ttClear: "Clear",
+    ttList: "Totes picked today", ttListSub: "Newest first. Click a tote for its details.", ttTote: "Tote", ttPicker: "Picker", ttDest: "Going to", ttUnits: "Units", ttFirst: "First pick", ttLast: "Last pick", ttState: "Status", ttJob: "Job", ttZone: "Zone", ttType: "Type",
+    ttState_picking: "Picking now", ttState_dropped: "Dropped", ttState_closed: "Closed", ttState_picked: "Picked", ttPickedBy: "Picked by", ttStart: "Job started", ttEnd: "Job closed", ttOpen: "Still open", ttWave: "Wave", ttJobUnits: "Units in the whole job", ttOthers: "Other totes in the job", ttSkipped: "Skipped in the job", ttReceived: "Received at the store",
+    ttItem: "Item", ttBarcode: "Barcode", ttLocation: "Location", ttWhen: "Picked at", ttLoading: "Loading…", ttLoadingItems: "Loading what is inside…", ttItemsFailed: "The items could not be loaded. They are asked for again at the next update.",
+    ttJobItems: "These are the items of the whole job, in {n} totes. What went into each tote shows after the next items file, every 15 minutes or so.", ttLiveItems: "Items as of the last update. Locations and pick times show after the next items file, every 15 minutes or so.", ttPartItems: "This job was still moving when the last items file came, so some items may be missing.", ttNoItems: "No items recorded for this tote yet.",
+    ttMissing: "Not in today's picking: {list}", ttMissingWait: "Not found yet: {list}. Still loading the rest…", ttMany: "{n} totes match. Type more of the code to see the details, or click one below.", ttShown: "Showing the newest {n} of {total} totes.", ttSource: "Totes and pickers update every 5 minutes, item locations about every 15.", ttFailed: "The totes could not be loaded. Trying again at the next update.",
     navWork: "Work & stops", wkEyebrow: "Since the shift began", wkMain: "Work and", wkAccent: "stops", wkIntro: "How long each picker has been on jobs and how long without one, from their first job to the last site update.", wkSort: "Sort", wkSortStop: "Most stopped first", wkSortShare: "Lowest working time % first", wkSortUnits: "Fewest units first", wkSortLate: "Latest start first", wkSortName: "Name", wkAllState: "Everyone", wkNowJob: "On a job now", wkNowIdle: "No job now", wkHourPlus: "Stopped 1h+", wkPeople: "Pickers", wkPeopleSub: "{job} on a job now", wkBusy: "Time on jobs", wkBusySub: "average for each picker", wkStop: "Stopped", wkStopSub: "average for each picker, stops of {min}+ min", wkShare: "Working time", wkShareSub: "time on jobs out of jobs + stops", wkHour: "Stopped 1h or more", wkHourSub: "pickers", wkTable: "Every picker's day", wkTableSub: "Click a name for the hours, stops and jobs", wkNow: "Now", wkStops: "Stops", wkLongest: "Longest", wkShort: "Short gaps", wkOther: "Not counted", wkUnits: "Picked today", wkPace: "Units / hour on job", wkDay: "The day", wkDetail: "Stops in detail", wkOther_team: "whole team stopped", wkOther_old: "may be yesterday's work", wkOther_away: "left or away", wkOnlyOld: "yesterday's work only", wkNote: "Stopped = {min}+ min between two jobs, or since the last job for those without one now. Short gaps = under {min} min between jobs. Not counted against a picker: time the whole team had stopped (a break), stops that may be yesterday's work, over 3 hours between two jobs, and time after the last job once their shift has finished or 90 min have passed.", lvGoneShort: "Last job ended", wkFail: "The jobs have not loaded yet.", ppAway: "left or away, not counted",
     navCarry: "شغل امبارح", cyEyebrow: "مرحّل", cyMain: "شغل", cyAccent: "امبارح", cyIntro: "اللي فضل من خطة امبارح، واتبك منه كام النهارده، ولسه فاضل كام.", cyStart: "فاضل من امبارح", cyStartSub: "من خطة {plan} قطعة", cyDone: "اتبك منه النهارده", cyDoneSub: "{pct} من اللي كان فاضل", cyLeft: "لسه فاضل", cyLeftSub: "غير {oos} قطعة OOS", cyAll: "إجمالي بيك النهارده", cyAllSub: "{today} من خطة النهارده + {carry} من امبارح", cyZones: "شغل امبارح بالزون", cyZonesSub: "خطة {day}، الأكبر الأول", cyPicked: "اتبك النهارده", cyRate: "النسبة", cyHours: "شغل امبارح بالساعة", cyHoursSub: "اتبك كام من خطة امبارح كل ساعة", cyNoSync: "لسه مفيش أرقام لشغل امبارح النهارده.", cyNoZones: "مفيش حاجة فضلت من امبارح.", cyNoHours: "لسه ما اتبكش حاجة من شغل امبارح.", cyNote: "جوبات الباتش مالهاش يوم خطة على الموقع، فمش محسوبة هنا.",
     navPlan: "خطة البيك", plEyebrow: "خطة التجهيز", plHeadingMain: "خطة", plHeadingAccent: "البيك", plIntro: "اللوكيشنات اللي فيها أكبر كمية لسه ما اتلقطتش، ابدأ بيها عشان تخلص البيك بدري.",
@@ -315,6 +321,12 @@ const messages = {
     alOn: "Alerts on", alOff: "Alerts off", alTitle: "Sound and message when a picker is idle {idle}+ min or on one job {job}+ min. Works while this page is open.", alHead: "Needs a follow-up", alTap: "Click anywhere to allow the alert sound", alReady: "Alerts are on. You will hear this sound.", alMore: "+{count} more", alClose: "Close",
     ppBack: "Back", ppEyebrow: "Picker", ppHired: "Hired", ppDays: "days", ppNone: "No picking for this user today.", ppTotal: "Picked today", ppOld: "of yesterday's plan", ppAvg: "Average / hour", ppAvgSub: "finished hours with picks", ppMet: "Hours at {target}+", ppMetSub: "of {count} finished hours", ppBusy: "Time on jobs", ppBusySub: "{count} jobs", ppIdle: "Time without a job", ppIdleSub: "{count} stops of {min}+ min", ppDay: "The day", ppDaySub: "Green is time on a job, red a stop of {min}+ min, amber a stop that may be yesterday's work, grey a stop of the whole team or time away.", ppHours: "Hour by hour", ppHoursSub: "Units, zones and minutes on a job", ppZones: "Zones", ppOnJob: "Min on job", ppStops: "Stops", ppStopsSub: "{min}+ min between jobs, longest first", ppFrom: "From", ppTo: "To", ppLength: "Length", ppNoStops: "No stops of {min}+ min today.", ppMaybeOld: "may be on yesterday's work", ppNow: "now", ppTeamStop: "{time} of it the whole team had stopped", ppJobs: "Jobs", ppJobsSub: "Latest first. Jobs of yesterday's plan are not listed.",
     navLive: "Live follow-up", lvEyebrow: "Live follow-up", lvWriting: "An update is being saved right now. The pickers will show within a minute.", lvStale: "These numbers are {time} old. Open Minutes Central, press the bookmark and keep that page open.", lvMain: "Who is", lvAccent: "working now", lvIntro: "Every picker at the last site update: on a job or idle, and for how long.", lvAll: "Everyone on shift", lvLongJob: "On one job 1h+", lvGone: "No job for 3h+", lvLongest: "longest {time}", lvLateSub: "no job open, need a follow-up", lvLongSub: "may need help or a check", lvToday: "Picked today", lvTable: "Pickers now", lvTableSub: "Idle first, longest first, then pickers on a job", lvGoneNote: "{count} pickers have had no job for over 3 hours and are left out as finished; pick \"No job for 3h+\" to see them.", lvOldNote: "The last update came from the old bookmark: pickers with nothing picked yet are missing, and those on yesterday's work can look idle.",
+    navTote: "Tote search", ttEyebrow: "Who picked it", ttMain: "Tote", ttAccent: "search", ttIntro: "Type or scan a tote to see who picked it, when, and everything inside it.", ttPlaceholder: "Scan or type a tote, or paste several…", ttClear: "Clear",
+    ttList: "Totes picked today", ttListSub: "Newest first. Click a tote for its details.", ttTote: "Tote", ttPicker: "Picker", ttDest: "Going to", ttUnits: "Units", ttFirst: "First pick", ttLast: "Last pick", ttState: "Status", ttJob: "Job", ttZone: "Zone", ttType: "Type",
+    ttState_picking: "Picking now", ttState_dropped: "Dropped", ttState_closed: "Closed", ttState_picked: "Picked", ttPickedBy: "Picked by", ttStart: "Job started", ttEnd: "Job closed", ttOpen: "Still open", ttWave: "Wave", ttJobUnits: "Units in the whole job", ttOthers: "Other totes in the job", ttSkipped: "Skipped in the job", ttReceived: "Received at the store",
+    ttItem: "Item", ttBarcode: "Barcode", ttLocation: "Location", ttWhen: "Picked at", ttLoading: "Loading…", ttLoadingItems: "Loading what is inside…", ttItemsFailed: "The items could not be loaded. They are asked for again at the next update.",
+    ttJobItems: "These are the items of the whole job, in {n} totes. What went into each tote shows after the next items file, every 15 minutes or so.", ttLiveItems: "Items as of the last update. Locations and pick times show after the next items file, every 15 minutes or so.", ttPartItems: "This job was still moving when the last items file came, so some items may be missing.", ttNoItems: "No items recorded for this tote yet.",
+    ttMissing: "Not in today's picking: {list}", ttMissingWait: "Not found yet: {list}. Still loading the rest…", ttMany: "{n} totes match. Type more of the code to see the details, or click one below.", ttShown: "Showing the newest {n} of {total} totes.", ttSource: "Totes and pickers update every 5 minutes, item locations about every 15.", ttFailed: "The totes could not be loaded. Trying again at the next update.",
     navWork: "Work & stops", wkEyebrow: "Since the shift began", wkMain: "Work and", wkAccent: "stops", wkIntro: "How long each picker has been on jobs and how long without one, from their first job to the last site update.", wkSort: "Sort", wkSortStop: "Most stopped first", wkSortShare: "Lowest working time % first", wkSortUnits: "Fewest units first", wkSortLate: "Latest start first", wkSortName: "Name", wkAllState: "Everyone", wkNowJob: "On a job now", wkNowIdle: "No job now", wkHourPlus: "Stopped 1h+", wkPeople: "Pickers", wkPeopleSub: "{job} on a job now", wkBusy: "Time on jobs", wkBusySub: "average for each picker", wkStop: "Stopped", wkStopSub: "average for each picker, stops of {min}+ min", wkShare: "Working time", wkShareSub: "time on jobs out of jobs + stops", wkHour: "Stopped 1h or more", wkHourSub: "pickers", wkTable: "Every picker's day", wkTableSub: "Click a name for the hours, stops and jobs", wkNow: "Now", wkStops: "Stops", wkLongest: "Longest", wkShort: "Short gaps", wkOther: "Not counted", wkUnits: "Picked today", wkPace: "Units / hour on job", wkDay: "The day", wkDetail: "Stops in detail", wkOther_team: "whole team stopped", wkOther_old: "may be yesterday's work", wkOther_away: "left or away", wkOnlyOld: "yesterday's work only", wkNote: "Stopped = {min}+ min between two jobs, or since the last job for those without one now. Short gaps = under {min} min between jobs. Not counted against a picker: time the whole team had stopped (a break), stops that may be yesterday's work, over 3 hours between two jobs, and time after the last job once their shift has finished or 90 min have passed.", lvGoneShort: "Last job ended", wkFail: "The jobs have not loaded yet.", ppAway: "left or away, not counted",
     navCarry: "Yesterday's work", cyEyebrow: "Carried over", cyMain: "Yesterday's", cyAccent: "work", cyIntro: "What was left of yesterday's plan, how much of it was picked today, and what is still open.", cyStart: "Left from yesterday", cyStartSub: "of a {plan} unit plan", cyDone: "Picked today from it", cyDoneSub: "{pct} of what was left", cyLeft: "Still to pick", cyLeftSub: "{oos} more are out of stock", cyAll: "Total picked today", cyAllSub: "{today} from today's plan + {carry} from yesterday's", cyZones: "Yesterday's work by zone", cyZonesSub: "Plan of {day}, picked today and still left, biggest left first", cyPicked: "Picked today", cyRate: "Done", cyHours: "Yesterday's work picked by hour", cyHoursSub: "Units of yesterday's plan picked in each hour of today", cyNoSync: "No numbers for yesterday's work yet today. They come with the updated bookmark on Minutes Central.", cyNoZones: "Nothing was left of yesterday's plan.", cyNoHours: "Nothing from yesterday's plan has been picked today yet.", cyNote: "Batch jobs carry no plan day on the site, so batch units of yesterday picked today are not counted here.",
     navPlan: "Picking plan", plEyebrow: "Picking plan", plHeadingMain: "Picking", plHeadingAccent: "plan", plIntro: "The locations holding the most units still to pick; start with them to finish picking early.",
@@ -4345,6 +4357,188 @@ async function exportWorkExcel() {
   }
 }
 
+// The tote page. Two sources are put together: LiveTotes and LiveToteItems come with every sync, and the PICKING tab
+// (the items file) knows what went into each tote, from which location and when, but trails them. Either works alone.
+const TOTES_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=640251227`;
+const TOTE_ITEMS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=640251228`;
+const pickingQuery = (query) => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=388051399&headers=1&tqx=out:csv&tq=${encodeURIComponent(query)}`;
+const TOTE_LIST_MAX = 200;
+const TOTE_CARDS_MAX = 10;
+const toteStore = { live: [], items: new Map(), file: [], details: new Map(), loading: false, fileReady: false, loadedAt: 0, stamp: "", failed: false, search: "" };
+
+const readToteTable = async (url) => {
+  const reply = await fetch(`${url}&_=${Date.now()}`, { cache: "no-store" });
+  const text = reply.ok ? await reply.text() : "";
+  if (!reply.ok || text.includes("<!DOCTYPE html")) throw new Error(`HTTP ${reply.status}`);
+  const [header = [], ...rows] = parseCsv(text);
+  const at = new Map(header.map((name, index) => [String(name).replace(/^\uFEFF/, "").trim(), index]));
+  return rows.map((row) => (name) => (at.has(name) ? textAt(row, at.get(name)).replace(/^'/, "") : ""));
+};
+// "2027-1-2 6:22:0.0" and "2027-01-02 6:22" both become "2027-01-02 06:22".
+const plainStamp = (text) => {
+  const parts = String(text || "").match(/^(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{1,2})/);
+  return parts ? `${parts[1]}-${parts[2].padStart(2, "0")}-${parts[3].padStart(2, "0")} ${parts[4].padStart(2, "0")}:${parts[5].padStart(2, "0")}` : "";
+};
+const toteDay = () => liveJobs?.today || (dashboardData?.date || "").replace(/-/g, "");
+// A time of today is shown alone; one of another day keeps its date.
+const toteTime = (stamp) => (!stamp ? "—" : stamp.slice(0, 10).replace(/-/g, "") === toteDay() ? stamp.slice(11) : stamp);
+const toteUser = (text) => text.toLowerCase().split("@")[0];
+
+async function loadTotes() {
+  if (toteStore.loading) return;
+  toteStore.loading = true;
+  toteStore.stamp = liveData?.updated || "";
+  toteStore.loadedAt = Date.now();
+  const day = toteDay();
+  const draw = () => { if (dashboardData) renderTotePage(dashboardData); };
+  const live = Promise.all([readToteTable(TOTES_URL), readToteTable(TOTE_ITEMS_URL).catch(() => null)]).then(([totes, items]) => {
+    toteStore.live = totes.filter((cell) => cell("date_key") === day && cell("tote")).map((cell) => ({
+      tote: cell("tote").toUpperCase(), state: cell("status"), job: cell("job_nr"), user: toteUser(cell("picker")), key: warehouseKey(cell("warehouse")), zones: [cell("zone")].filter(Boolean), type: cell("picking_type"), wave: cell("cluster_rank"), dests: cell("destinations").split(" ").filter(Boolean),
+      created: plainStamp(cell("job_created_at")), closed: plainStamp(cell("job_closed_at")), jobUnits: parseNumber(cell("job_picked")) || 0, skipped: parseNumber(cell("job_skipped")) || 0, totes: parseNumber(cell("totes_in_job")) || 1,
+    }));
+    if (items) {
+      toteStore.items = new Map();
+      items.filter((cell) => cell("date_key") === day).forEach((cell) => {
+        const list = toteStore.items.get(cell("job_nr")) || [];
+        list.push({ barcode: cell("barcode"), title: cell("title"), location: "", dest: "", units: parseNumber(cell("picked")) || 0, at: "" });
+        toteStore.items.set(cell("job_nr"), list);
+      });
+    }
+    draw();
+  });
+  const file = readToteTable(pickingQuery("select D, B, C, E, A, L, F, count(H), min(O), max(O), max(U), max(V) where D is not null group by D, B, C, E, A, L, F")).then((rows) => {
+    const groups = new Map();
+    rows.filter((cell) => cell("picking_container")).forEach((cell) => {
+      const tote = cell("picking_container").toUpperCase();
+      const id = `${tote}|${cell("job_nr")}`;
+      const group = groups.get(id) || { tote, job: cell("job_nr"), user: toteUser(cell("username")), key: warehouseKey(cell("src_warehouse")), type: cell("picking_type"), zones: [], dests: [], units: 0, first: "", last: "", created: plainStamp(cell("max job_created_at")), closed: plainStamp(cell("max job_closed_at")) };
+      const add = (list, value) => { if (value && !list.includes(value)) list.push(value); };
+      add(group.zones, cell("zone_code"));
+      add(group.dests, cell("destination_partner_warehouse_code"));
+      group.units += parseNumber(cell("count sku")) || 0;
+      const first = plainStamp(cell("min picked_at"));
+      const last = plainStamp(cell("max picked_at"));
+      if (first && (!group.first || first < group.first)) group.first = first;
+      if (last > group.last) group.last = last;
+      groups.set(id, group);
+    });
+    toteStore.file = [...groups.values()];
+    toteStore.fileReady = true;
+    toteStore.details.clear();
+    draw();
+  });
+  const results = await Promise.allSettled([live, file]);
+  results.filter((result) => result.status === "rejected").forEach((result) => console.error("Totes could not be loaded:", result.reason));
+  toteStore.failed = results.some((result) => result.status === "rejected");
+  toteStore.loading = false;
+  draw();
+}
+
+// One row per tote and job, newest first. The live row wins where both sources know something.
+function toteRows() {
+  const rows = new Map(toteStore.file.map((row) => [`${row.tote}|${row.job}`, { ...row, state: "", wave: "", jobUnits: null, skipped: 0, totes: null, live: false }]));
+  toteStore.live.forEach((row) => {
+    const id = `${row.tote}|${row.job}`;
+    const file = rows.get(id);
+    rows.set(id, { units: null, first: "", last: "", ...file, ...row, dests: file?.dests.length ? file.dests : row.dests, zones: file?.zones.length ? file.zones : row.zones, live: true });
+  });
+  const inFile = new Map();
+  toteStore.file.forEach((row) => inFile.set(row.job, (inFile.get(row.job) || 0) + row.units));
+  const list = [...rows.values()];
+  list.forEach((row) => {
+    row.siblings = list.filter((other) => other.job === row.job && other.tote !== row.tote).map((other) => other.tote);
+    row.complete = row.units !== null && (!row.live || (inFile.get(row.job) || 0) >= row.jobUnits);
+    // A job with one tote has all its units in it, so the live number is right even before the items file.
+    if (row.live && row.totes === 1) row.units = Math.max(row.units || 0, row.jobUnits);
+    row.sortBy = row.last || row.closed || row.created;
+  });
+  return list.sort((left, right) => right.sortBy.localeCompare(left.sortBy));
+}
+
+const toteTerms = (text) => [...new Set(String(text).toUpperCase().split(/[\s,;،]+/).map((term) => term.replace(/_V\d+$/, "").replace(/[^A-Z0-9-]/g, "")).filter(Boolean))];
+
+// What is inside the given totes, item by item, from the items file. Each tote is asked for once per load.
+async function loadToteDetails(codes) {
+  const wanted = codes.filter((code) => !toteStore.details.has(code));
+  if (!wanted.length) return;
+  const { details } = toteStore;
+  const marks = new Map(wanted.map((code) => [code, { state: "loading", rows: [] }]));
+  marks.forEach((mark, code) => details.set(code, mark));
+  try {
+    const rows = await readToteTable(pickingQuery(`select D, A, J, I, N, F, count(H), max(O), max(P) where ${wanted.map((code) => `D = '${code}'`).join(" or ")} group by D, A, J, I, N, F`));
+    rows.forEach((cell) => marks.get(cell("picking_container").toUpperCase())?.rows.push({ job: cell("job_nr"), barcode: cell("pbarcode_canonical"), title: cell("title"), location: cell("location_code"), dest: cell("destination_partner_warehouse_code"), units: parseNumber(cell("count sku")) || 0, at: plainStamp(cell("max picked_at")), received: plainStamp(cell("max putaway_or_missing_in_ds_at")) }));
+    marks.forEach((mark) => { mark.state = "ready"; });
+  } catch (error) {
+    console.error("Tote items could not be loaded:", error);
+    marks.forEach((mark) => { mark.state = "failed"; });
+  }
+  if (dashboardData) renderTotePage(dashboardData);
+}
+
+const toteState = (row) => (["picking", "dropped", "closed"].includes(row.state) ? row.state : "picked");
+const toteStatePill = (row) => `<span class="picker-pill ${toteState(row) === "picking" ? "is-open" : "is-good"}">${t(`ttState_${toteState(row)}`)}</span>`;
+const typeText = (type) => (type ? PICKING_TYPE_SHORT[type] || type : "—");
+
+function toteCard(row, names) {
+  const detail = toteStore.details.get(row.tote);
+  const exact = (detail?.rows || []).filter((item) => item.job === row.job);
+  const jobItems = (toteStore.items.get(row.job) || []).filter((item) => item.units > 0);
+  const useLive = !row.complete && jobItems.length > 0;
+  const items = (useLive ? jobItems : exact).slice().sort((left, right) => left.at.localeCompare(right.at) || left.title.localeCompare(right.title));
+  const waiting = !useLive && (!detail || detail.state === "loading") && (row.complete || !toteStore.fileReady || row.units !== null);
+  const note = useLive ? (row.totes > 1 ? t("ttJobItems").replace("{n}", row.totes) : t("ttLiveItems")) : items.length && !row.complete ? t("ttPartItems") : "";
+  const received = exact.map((item) => item.received).filter(Boolean).sort().pop();
+  const name = names.get(row.user);
+  const facts = [
+    [t("ttFirst"), toteTime(row.first)], [t("ttLast"), toteTime(row.last)], [t("ttUnits"), row.units === null ? "—" : formatNumber(row.units)], [t("warehouse"), row.key || "—"],
+    [t("ttZone"), row.zones.map(zoneShort).join(", ") || "—"], [t("ttType"), typeText(row.type)], [t("ttDest"), row.dests.join(", ") || "—"], ...(row.wave ? [[t("ttWave"), row.wave]] : []),
+    [t("ttStart"), toteTime(row.created)], [t("ttEnd"), row.closed ? toteTime(row.closed) : row.live ? t("ttOpen") : "—"], ...(row.jobUnits === null ? [] : [[t("ttJobUnits"), formatNumber(row.jobUnits)]]), ...(row.skipped ? [[t("ttSkipped"), formatNumber(row.skipped)]] : []), ...(received ? [[t("ttReceived"), toteTime(received)]] : []),
+  ];
+  const table = items.length ? `<div class="table-scroll tote-items"><table class="picker-table plan-table"><thead><tr><th>#</th><th>${t("ttItem")}</th><th>${t("ttBarcode")}</th><th>${t("ttUnits")}</th>${useLive ? "" : `<th>${t("ttLocation")}</th><th>${t("ttWhen")}</th>`}</tr></thead><tbody>${items.map((item, index) => `<tr><td>${index + 1}</td><td>${escapeHtml(item.title || "—")}</td><td>${escapeHtml(item.barcode || "—")}</td><td><b>${formatNumber(item.units)}</b></td>${useLive ? "" : `<td>${escapeHtml(item.location || "—")}</td><td>${toteTime(item.at)}</td>`}</tr>`).join("")}</tbody></table></div>`
+    : `<p class="picker-note">${t(waiting ? "ttLoadingItems" : detail?.state === "failed" ? "ttItemsFailed" : "ttNoItems")}</p>`;
+  return `<article class="panel tote-card"><div class="tote-head"><div><small>${t("ttTote")}</small><h3>${escapeHtml(row.tote)}</h3></div>${toteStatePill(row)}<div class="tote-who"><small>${t("ttPickedBy")}</small>${row.user ? `<a class="picker-link" href="${pickerHref(row.user)}"><strong>${escapeHtml(name || row.user)}</strong></a><span>${escapeHtml([name ? row.user : "", shiftLabel(staffShifts.get(staffKey(row.user)))].filter((part) => part && part !== "—").join(" · "))}</span>` : "<strong>—</strong>"}</div></div>
+    <dl class="tote-facts">${facts.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(value)}</dd></div>`).join("")}</dl>
+    <p class="tote-job">${t("ttJob")}: <b>${escapeHtml(row.job)}</b>${row.siblings.length ? `<br>${t("ttOthers")}: ${row.siblings.map((code) => `<button type="button" data-tote="${escapeHtml(code)}">${escapeHtml(code)}</button>`).join(" ")}` : ""}</p>
+    ${note ? `<p class="picker-note tote-note">${escapeHtml(note)}</p>` : ""}${table}</article>`;
+}
+
+function renderTotePage(data) {
+  if (location.hash !== "#tote") return;
+  // The page's tables are read only while it is open: when a sync has come since, or after five minutes.
+  const stale = (liveData?.updated || "") !== toteStore.stamp || Date.now() - toteStore.loadedAt >= 290000;
+  if (stale && !toteStore.loading) loadTotes();
+  const names = shortNames(data);
+  const everything = toteRows();
+  const terms = toteTerms(toteStore.search);
+  const hit = (row, term) => row.tote.includes(term) || row.job.toUpperCase() === term;
+  const list = terms.length ? everything.filter((row) => terms.some((term) => hit(row, term))) : everything;
+  const missing = terms.filter((term) => !everything.some((row) => hit(row, term)));
+  const cards = terms.length && list.length <= TOTE_CARDS_MAX ? list : [];
+  $("#toteUpdated").textContent = (toteStore.live.length ? toteStore.stamp.slice(11, 16) : "") || followUpTime()?.slice(11, 16) || "—";
+  const message = toteStore.failed && !everything.length ? t("ttFailed") : missing.length && everything.length ? t(toteStore.fileReady || toteStore.failed ? "ttMissing" : "ttMissingWait").replace("{list}", missing.join(", ")) : "";
+  $("#toteMissing").hidden = !message;
+  $("#toteMissing").textContent = message;
+  $("#toteMany").hidden = !(terms.length && list.length > TOTE_CARDS_MAX);
+  $("#toteMany").textContent = t("ttMany").replace("{n}", formatNumber(list.length));
+  $("#toteCards").innerHTML = cards.map((row) => toteCard(row, names)).join("");
+  const shown = list.slice(0, TOTE_LIST_MAX);
+  $("#totePanel").hidden = cards.length > 0 || (terms.length > 0 && !list.length);
+  $("#toteTable").innerHTML = `<thead><tr><th>#</th><th>${t("ttTote")}</th><th>${t("ttPicker")}</th><th>${t("ttState")}</th><th>${t("ttUnits")}</th><th>${t("ttFirst")}</th><th>${t("ttLast")}</th><th>${t("warehouseShort")}</th><th>${t("ttZone")}</th><th>${t("ttType")}</th><th>${t("ttDest")}</th></tr></thead><tbody>${shown.map((row, index) => `<tr><td>${index + 1}</td><td><button type="button" class="tote-code" data-tote="${escapeHtml(row.tote)}">${escapeHtml(row.tote)}</button></td><td>${row.user ? `<a class="picker-name picker-link" href="${pickerHref(row.user)}"><span><strong>${escapeHtml(names.get(row.user) || row.user)}</strong><small>${escapeHtml(row.user)}</small></span></a>` : "—"}</td><td>${toteStatePill(row)}</td><td><b>${row.units === null ? "—" : formatNumber(row.units)}</b></td><td>${toteTime(row.first)}</td><td>${toteTime(row.last)}</td><td>${escapeHtml(row.key)}</td><td>${escapeHtml(row.zones.map(zoneShort).join(", ") || "—")}</td><td>${escapeHtml(typeText(row.type))}</td><td>${escapeHtml(row.dests.join(", ") || "—")}</td></tr>`).join("") || `<tr><td colspan="11">${t(toteStore.loading ? "ttLoading" : "ttFailed")}</td></tr>`}</tbody>`;
+  $("#toteNote").textContent = `${list.length > shown.length ? `${t("ttShown").replace("{n}", formatNumber(shown.length)).replace("{total}", formatNumber(list.length))} ` : ""}${t("ttSource")}`;
+  // Short codes wait for more letters, so typing does not ask for the items of every tote on the way.
+  if (cards.length && terms.every((term) => term.length >= 6)) {
+    window.clearTimeout(toteStore.timer);
+    toteStore.timer = window.setTimeout(() => loadToteDetails([...new Set(cards.filter((row) => row.complete || row.units !== null || !toteStore.fileReady).map((row) => row.tote))]), 350);
+  }
+}
+
+function searchTote(text) {
+  toteStore.search = text;
+  $("#toteSearch").value = text;
+  if (dashboardData) renderTotePage(dashboardData);
+  window.scrollTo({ top: 0 });
+}
+
 function renderLivePage(data) {
   const everyone = livePeople(data);
   renderFollowUps(everyone);
@@ -4730,12 +4924,14 @@ function applyView() {
   const live = location.hash === "#live";
   const picker = Boolean(pickerInHash());
   const work = location.hash === "#work";
+  const tote = location.hash === "#tote";
   document.body.classList.toggle("view-plan", plan);
   document.body.classList.toggle("view-carry", carry);
   document.body.classList.toggle("view-live", live);
   document.body.classList.toggle("view-picker", picker);
   document.body.classList.toggle("view-work", work);
-  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (work ? "#work" : plan ? "#plan" : carry ? "#carry" : live || picker ? "#live" : "#pickers")));
+  document.body.classList.toggle("view-tote", tote);
+  document.querySelectorAll(".main-nav .nav-link").forEach((link) => link.classList.toggle("active", link.getAttribute("href") === (tote ? "#tote" : work ? "#work" : plan ? "#plan" : carry ? "#carry" : live || picker ? "#live" : "#pickers")));
 }
 
 function renderDashboard(data) {
@@ -4748,6 +4944,7 @@ function renderDashboard(data) {
   renderLivePage(data);
   renderPickerDay(data);
   renderWorkPage(data);
+  renderTotePage(data);
   checkAlerts(livePeople(data));
   $("#connectionBanner").hidden = !lastSyncError;
 }
@@ -5003,7 +5200,7 @@ $("#pickerShiftReportButton").addEventListener("click", generatePickerShiftRepor
     if (dashboardData) renderPickersPage(dashboardData, { animate: false });
   });
 });
-["#pickerSearch", "#liveSearch", "#workSearch"].forEach((selector) => $(selector).addEventListener("paste", pasteAsList));
+["#pickerSearch", "#liveSearch", "#workSearch", "#toteSearch"].forEach((selector) => $(selector).addEventListener("paste", pasteAsList));
 $("#pickerSearch").addEventListener("input", (event) => {
   pickerFilter.search = event.target.value;
   if (dashboardData) renderPickersPage(dashboardData, { animate: false });
@@ -5058,6 +5255,17 @@ $("#planWarehouseMenu").addEventListener("change", (event) => {
   renderPlanPage(dashboardData);
 });
 $("#workExcelButton").addEventListener("click", exportWorkExcel);
+$("#toteSearch").addEventListener("input", (event) => {
+  toteStore.search = event.target.value;
+  if (dashboardData) renderTotePage(dashboardData);
+});
+// A scanner ends with Enter: the code is selected so the next scan replaces it.
+$("#toteSearch").addEventListener("keydown", (event) => { if (event.key === "Enter") event.target.select(); });
+$("#toteClear").addEventListener("click", () => { searchTote(""); $("#toteSearch").focus(); });
+$("#tote").addEventListener("click", (event) => {
+  const code = event.target.closest("[data-tote]")?.dataset.tote;
+  if (code) searchTote(code);
+});
 [["#workShift", "shift", "change"], ["#workState", "state", "change"], ["#workSort", "sort", "change"], ["#workSearch", "search", "input"]].forEach(([selector, field, type]) => $(selector).addEventListener(type, (event) => {
   workFilter[field] = event.target.value;
   if (dashboardData) renderWorkPage(dashboardData);
@@ -5116,7 +5324,9 @@ window.addEventListener("hashchange", (event) => {
   if (pickerInHash()) pickerCameFrom = event.oldURL;
   if (pickerInHash() && dashboardData) renderPickerDay(dashboardData);
   if (dashboardData) renderWorkPage(dashboardData);
+  if (dashboardData) renderTotePage(dashboardData);
   applyView();
+  if (location.hash === "#tote") $("#toteSearch").focus({ preventScroll: true });
   window.scrollTo({ top: 0 });
 });
 applyView();

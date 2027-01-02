@@ -1043,3 +1043,28 @@ body.view-plan .page-wrap > .work-page { display: none; }
 .work-other small { display: block; white-space: nowrap; }
 @media (min-width: 1100px) { .work-page .plan-kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .work-page .report-button-label { display: inline; } }
+
+/* Tote search page (#tote). */
+body.view-tote .page-wrap > .pickers-page { display: none; }
+body.view-tote .page-wrap > .tote-page { display: block; }
+body.view-plan .page-wrap > .tote-page { display: none; }
+.tote-search { display: flex; gap: 10px; align-items: center; margin: 0 0 16px; }
+.tote-search .search-box { flex: 1; max-width: 620px; min-height: 52px; }
+.tote-search .search-box input { width: 100%; font-size: 17px; }
+.tote-search .picker-back { margin: 0; }
+#totePanel[hidden] { display: none; }
+.tote-card { margin-bottom: 16px; padding: 18px; }
+.tote-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
+.tote-head h3 { margin: 2px 0 0; font-size: 20px; overflow-wrap: anywhere; }
+.tote-head small, .tote-facts dt { color: var(--muted); font-size: 11px; }
+.tote-who { display: grid; gap: 2px; }
+.tote-who strong { font-size: 18px; }
+.tote-who span { color: var(--muted); font-size: 12px; }
+.tote-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 12px 18px; margin: 16px 0 12px; }
+.tote-facts dd { margin: 3px 0 0; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.tote-job { margin: 0 0 12px; font-size: 12px; line-height: 2; overflow-wrap: anywhere; }
+.tote-job button, .tote-code { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tote-job button { margin-inline-end: 8px; }
+.tote-note { margin: 0 0 10px; }
+.tote-items { max-height: 420px; }
+.tote-items td:nth-child(2) { white-space: normal; min-width: 180px; }
